@@ -1,0 +1,121 @@
+# Hostel Ghana — student accommodation marketplace
+
+A marketplace where Ghanaian students find hostels near their university, book a room instantly, or
+pay a small advance to reserve one while they wait for admission. Hostel managers list and manage their
+rooms; administrators verify listings and run the money.
+
+## What the product does
+
+- **Discovery** — search by university, price, facility or name; each listing shows photos, room
+  categories, house rules, security information and distance from campus.
+- **Instant booking** — a room is held for 20 minutes while the student pays. The booking is confirmed
+  only after the payment provider is asked, server to server, whether the money actually arrived.
+- **Advance reservation** — three packages (one week GH₵100, two weeks GH₵150, one month GH₵280). The
+  student pays first; the manager then confirms the allocation. The one-month package makes the manager
+  eligible for GH₵140 compensation, payable in the next settlement.
+- **Money** — every movement is an immutable `ledger_entries` row. The platform commission, the amount
+  payable to the manager and the manager compensation are recorded separately and never shown to
+  students.
+- **Roles** — student, hostel manager, administrator, support agent and ambassador, each with its own
+  dashboard and its own API surface.
+
+All amounts are stored as **minor units** (pesewas) in `bigint` columns. References follow
+`STU-`/`BK-`/`RSV-`/`TXN-`/`TKT-`/`REF-`/`SET-` sequences.
+
+## Running it locally
+
+```bash
+npm install
+cp .env.example .env.local     # then set PAYMENTS_SANDBOX=1 for the test provider
+npm run dev                    # PGlite on 5434 + Next.js on http://localhost:3001
+npm run seed -- --admin you@example.org --password "a long password"
+```
+
+`npm run dev` starts both processes: a PGlite database served over the PostgreSQL wire protocol
+(`scripts/pglite-server.mjs`) and the application. No Postgres binaries are needed, and the same SQL and
+driver run in production. The schema in `supabase/migrations/0001_init.sql` is applied automatically on
+first start; `npm run schema` applies it to an already-running database without restarting.
+
+### Demo accounts
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Administrator | `admin@hostelghana.test` | `Admin-Passw0rd-2027` |
+| Operations | `ops@hostelghana.test` | `Ops-Passw0rd-2027` |
+| Manager | `manager@hostelghana.test` | `Manager-Passw0rd-2027` |
+| Support | `support@hostelghana.test` | `Support-Passw0rd-2027` |
+| Ambassador | `ama@hostelghana.test` | `Ama-Passw0rd-2027` |
+
+Create more accounts with `npm run admin:create`, `manager:create`, `support:create` and
+`ambassador:create`.
+
+## Testing
+
+```bash
+npm run typecheck
+npm run test:e2e              # 21 scenarios against a running app
+npm run test:e2e:cleanup      # remove the records the suite created
+```
+
+The suite registers its own students and managers, drives real HTTP requests, and asserts every
+outcome against both the API responses and the database. It covers registration and profile, listing
+creation and approval, search filters, the full payment chain, the three reservation packages, manager
+allocation, double-allocation protection, settlement, refunds, role isolation, and that all 32
+signed-in pages render for their own role.
+
+Run it as an administrator so the admin scenarios are exercised:
+
+```bash
+E2E_ADMIN_EMAIL=admin@hostelghana.test E2E_ADMIN_PASSWORD='Admin-Passw0rd-2027' npm run test:e2e
+```
+
+## Payments
+
+`lib/payments.ts` is the only place that talks to a provider.
+
+- **Paystack** is used when `PAYSTACK_SECRET_KEY` is set. The webhook signature is verified with
+  HMAC-SHA512 before anything is read from it.
+- **Sandbox** is used when `PAYMENTS_SANDBOX=1` and no secret key is configured. It is a local test
+  provider only; the browser never marks a payment as paid. It records the outcome, then verification
+  and fulfilment run through the same server-side path as a real payment.
+
+`verifyWithProvider()` is read-only: it reports what the provider says. `finalisePayment()` owns the
+transition to `paid` and runs fulfilment exactly once, so webhook retries and repeated verifications are
+harmless.
+
+> Development note: transactions must never borrow a second pooled connection. PGlite serves one
+> connection at a time, so a settings or notification read inside an open transaction deadlocks. Read
+> settings before opening the transaction and pass `tx` into helpers that write.
+
+## Deploying to Vercel
+
+1. Create a PostgreSQL database (Supabase, Neon, RDS, …) and run `supabase/migrations/0001_init.sql`
+   against it. Row Level Security is enabled with no policies, so the public anon keys have no access;
+   the server enforces authorisation.
+2. Set the environment variables below in the Vercel project (`platform` is the project root).
+3. Deploy, then open `/admin/login` and create the first administrator with
+   `DATABASE_URL="postgresql://…" npm run admin:create -- --email you@example.org --password "…"`.
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string. Required in production. |
+| `NEXT_PUBLIC_APP_URL` | Public origin, used for payment callbacks. |
+| `PAYSTACK_SECRET_KEY` | Enables Paystack. Omit to keep the sandbox provider. |
+| `PAYSTACK_PUBLIC_KEY` | Public key for the checkout script. |
+| `PAYMENTS_SANDBOX` | `1` enables the local test provider when no secret key is set. |
+| `ADMIN_ALLOWED_EMAILS` | Optional comma-separated allow-list of administrator emails. |
+| `CRON_SECRET` | Bearer token for the maintenance cron endpoints. |
+| `THROTTLE_SALT` | Salt for hashed IPs in sign-in throttling. |
+
+The application applies the schema on first request (guarded by an advisory lock), so a fresh database
+works even if the SQL was not run manually. Local PGlite data lives in `.data/pglite` and is git-ignored.
+
+## Structure
+
+```
+app/            routes: marketing, auth, student, manager, admin, ambassador, API
+components/     client and server components
+lib/            database, auth, payments, fulfilment, inventory, ledger, settings
+supabase/       the SQL schema
+scripts/        dev runner, PGlite server, seed, user creation, e2e suite
+```

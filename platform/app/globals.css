@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f7f8f6;
+  --color-surface: #ffffff;
+  --color-ink-950: #0f1b2d;
+  --color-ink-900: #16233a;
+  --color-ink-800: #1f2f49;
+  --color-ink-700: #33445f;
+  --color-ink-600: #4a5b74;
+  --color-ink-500: #66748a;
+  --color-ink-400: #8b97a8;
+  --color-line: #e2e6ea;
+  --color-line-strong: #c9d0d8;
+  --color-teal-50: #eef7f4;
+  --color-teal-100: #d5ece4;
+  --color-teal-600: #157a63;
+  --color-teal-700: #0e6552;
+  --color-teal-800: #0a4f41;
+  --color-amber-bg: #fdf6e7;
+  --color-amber-ink: #7a5a12;
+  --color-danger-bg: #fdf0ef;
+  --color-danger-ink: #8c2f28;
+  --color-danger: #b3261e;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-teal-700);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-teal-100);
+  }
+}
+
+@layer components {
+  .field {
+    @apply h-10 w-full rounded-sm border border-line-strong bg-surface px-3 text-sm text-ink-900 placeholder:text-ink-400;
+  }
+  .field-area {
+    @apply min-h-24 w-full rounded-sm border border-line-strong bg-surface px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink-800;
+  }
+  .hint {
+    @apply mt-1 text-xs leading-relaxed text-ink-500;
+  }
+}
+
+/* Restrained transitions only where they aid comprehension. */
+a,
+button {
+  transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

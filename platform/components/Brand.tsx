@@ -1,0 +1,43 @@
+import Link from "next/link";
+
+/**
+ * Wordmark. The mark is a simple pitched-roof outline around the brand initials:
+ * it reads as accommodation without relying on illustration, and both the name
+ * and initials come from configuration (NEXT_PUBLIC_BRAND_*).
+ */
+export function BrandMark({ short, size = 36 }: { short: string; size?: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative inline-flex shrink-0 items-center justify-center bg-teal-700 text-white"
+      style={{ width: size, height: size, borderRadius: 3 }}
+    >
+      <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full" fill="none">
+        <path d="M8 19.5 20 9l12 10.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" opacity="0.55" />
+      </svg>
+      <span className="relative pt-2 text-[13px] font-bold tracking-tight">{short}</span>
+    </span>
+  );
+}
+
+export function Brand({
+  name,
+  short,
+  href = "/",
+  subtitle,
+}: {
+  name: string;
+  short: string;
+  href?: string;
+  subtitle?: string;
+}) {
+  return (
+    <Link href={href} className="group flex items-center gap-2.5">
+      <BrandMark short={short} />
+      <span className="leading-tight">
+        <span className="block text-sm font-semibold text-ink-950">{name}</span>
+        <span className="block text-[11px] text-ink-500">{subtitle ?? "Student accommodation, Ghana"}</span>
+      </span>
+    </Link>
+  );
+}

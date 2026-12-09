@@ -1,0 +1,43 @@
+{
+  "name": "hostel-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Student hostel discovery, instant booking and advance reservation marketplace for Ghana.",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:next": "next dev -p 3001",
+    "db": "node scripts/pglite-server.mjs 5434 .data/pglite",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "seed": "node scripts/seed.mjs",
+    "admin:create": "node scripts/create-user.mjs --role admin",
+    "manager:create": "node scripts/create-user.mjs --role manager",
+    "support:create": "node scripts/create-user.mjs --role support",
+    "ambassador:create": "node scripts/create-user.mjs --role ambassador",
+    "test:e2e": "node scripts/e2e.mjs",
+    "test:e2e:cleanup": "node scripts/e2e.mjs --cleanup",
+    "schema": "node scripts/apply-schema.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.5.4",
+    "next": "15.5.29",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.18.12",
+    "@types/pg": "8.15.6",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.2.4",
+    "puppeteer-core": "24.30.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "@electric-sql/pglite-socket": "0.2.7"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}
