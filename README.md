@@ -86,6 +86,18 @@ On Linux the bundled headless browser needs its NSS libraries:
    ```
 3. **Deploy to Vercel** with the environment variables below, then open `/admin/login`.
 
+A project is already connected (`student-hostel-research`, branch `arena/d727f3e8-soft`) and builds
+successfully there. Two limits apply until you finish the steps above:
+
+- Vercel **Deployment Protection** intercepts visitors to the generated `*.vercel.app` URLs. Keep it for a
+  private staging link, or turn it off in *Project → Settings → Deployment Protection* once the study is ready
+  for real respondents.
+- Vercel exposes the branch URL for a preview deployment only. To serve the study at the project's main
+  address, merge this branch into `main` (the project's production branch) or promote the build to production.
+
+Without `DATABASE_URL`, the deployment is safe to visit: the home page shows a "Setup required" notice and both
+survey links lead to `/setup`, so no respondent can fill in a form that cannot be saved.
+
 | Variable | Purpose |
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection string (required in production). Use the session pooler URL for Supabase. |
