@@ -3,8 +3,10 @@ import { legalDoc, LEGAL_DOCS } from "@/lib/legal";
 import { Breadcrumbs, PageHeader } from "@/components/ui";
 import { ui } from "@/lib/ui";
 
-export const dynamic = "force-static";
-export const dynamicParams = false;
+// The public layout reads the brand and the signed-in user, so these pages are
+// rendered per request. Prerendering them at build time would need a database
+// at build, which serverless deployments do not have.
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return LEGAL_DOCS.map((doc) => ({ doc: doc.slug }));

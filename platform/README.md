@@ -38,13 +38,17 @@ first start; `npm run schema` applies it to an already-running database without 
 
 ### Demo accounts
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Administrator | `admin@hostelghana.test` | `Admin-Passw0rd-2027` |
-| Operations | `ops@hostelghana.test` | `Ops-Passw0rd-2027` |
-| Manager | `manager@hostelghana.test` | `Manager-Passw0rd-2027` |
-| Support | `support@hostelghana.test` | `Support-Passw0rd-2027` |
-| Ambassador | `ama@hostelghana.test` | `Ama-Passw0rd-2027` |
+| Role | Email | Password | Lands on |
+| --- | --- | --- | --- |
+| Student | `student@hostelghana.test` | `Student-Passw0rd-2027` | `/student` |
+| Administrator | `admin@hostelghana.test` | `Admin-Passw0rd-2027` | `/admin` |
+| Operations (admin) | `ops@hostelghana.test` | `Ops-Passw0rd-2027` | `/admin` |
+| Manager | `manager@hostelghana.test` | `Manager-Passw0rd-2027` | `/manager` |
+| Support | `support@hostelghana.test` | `Support-Passw0rd-2027` | `/support` |
+| Ambassador | `ama@hostelghana.test` | `Ama-Passw0rd-2027` | `/ambassador` |
+
+Sign-in is rate limited: six failed attempts lock an email for 15 minutes (`auth_throttle`). To clear a
+lock while developing, delete the matching `email:<address>` row.
 
 Create more accounts with `npm run admin:create`, `manager:create`, `support:create` and
 `ambassador:create`.

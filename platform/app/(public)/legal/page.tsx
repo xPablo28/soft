@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LEGAL_DOCS } from "@/lib/legal";
 import { PageHeader } from "@/components/ui";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Policies" };
 
 export default function LegalIndex() {
