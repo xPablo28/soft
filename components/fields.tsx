@@ -26,7 +26,8 @@ function FieldLabel({
   index?: number;
   id: string;
 }) {
-  const required = "required" in field && field.required !== false;
+  // A rating matrix must always be completed in full.
+  const required = field.kind === "matrix" || ("required" in field && field.required !== false);
   return (
     <div className="mb-2">
       <label htmlFor={id} className="block text-[15px] font-medium leading-snug text-ink-950">
@@ -186,59 +187,65 @@ export function FieldInput({ field, index, value, error, onChange, others, allAn
 
   if (field.kind === "matrix") {
     const ratings = (value && typeof value === "object" ? value : {}) as Record<string, string>;
-    const shortLabels = ["Not", "Slightly", "Moderate", "Important", "Extremely"];
     return (
       <fieldset>
         <legend className="sr-only">{field.label}</legend>
         <FieldLabel field={field} index={index} id={id} />
-        <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
-          <table className="w-full min-w-[560px] border-collapse text-sm">
-            <caption className="sr-only">{field.label}</caption>
-            <thead>
-              <tr>
-                <th scope="col" className="w-[34%] pb-2 pr-3 text-left text-xs font-medium text-ink-500">
-                  Factor
-                </th>
-                {field.scale.map((s, i) => (
-                  <th key={s.value} scope="col" className="pb-2 text-center text-xs font-medium text-ink-500">
-                    <span className="hidden sm:inline">{s.label.split(" ")[0]}</span>
-                    <span className="sm:hidden">{shortLabels[i]}</span>
-                    <span className="sr-only">{s.label}</span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {field.rows.map((row) => (
-                <tr key={row.key} className="border-t border-line">
-                  <th scope="row" className="py-2 pr-3 text-left text-sm font-normal text-ink-800">
-                    {row.label}
-                  </th>
-                  {field.scale.map((s) => {
-                    const optionId = `${id}-${row.key}-${s.value}`;
-                    return (
-                      <td key={s.value} className="py-1.5 text-center">
-                        <label htmlFor={optionId} className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
-                          <span className="sr-only">{`${row.label}: ${s.label}`}</span>
-                          <input
-                            id={optionId}
-                            type="radio"
-                            name={`${field.name}-${row.key}`}
-                            value={s.value}
-                            checked={ratings[row.key] === s.value}
-                            onChange={() => onChange({ ...ratings, [row.key]: s.value })}
-                            className="h-5 w-5 accent-forest-600"
-                          />
-                        </label>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="border border-line">
+          <div className="grid grid-cols-[minmax(0,1fr)_repeat(5,2.4rem)] items-end gap-x-1 border-b border-line bg-paper px-3 py-2 sm:grid-cols-[minmax(0,1fr)_repeat(5,minmax(0,1fr))]">
+            <span className="text-[11px] font-medium uppercase tracking-wide text-ink-500">Factor</span>
+            {field.scale.map((scale, i) => (
+              <span key={scale.value} className="text-center text-[11px] leading-tight text-ink-600">
+                <span className="block font-semibold text-ink-800">{i + 1}</span>
+                <span className="hidden sm:block">{scale.label.replace(/^Extremely /, "Extremely ")}</span>
+              </span>
+            ))}
+          </div>
+          {field.rows.map((row, rowIndex) => (
+            <div
+              key={row.key}
+              className={`grid grid-cols-[minmax(0,1fr)_repeat(5,2.4rem)] items-center gap-x-1 px-3 py-1.5 sm:grid-cols-[minmax(0,1fr)_repeat(5,minmax(0,1fr))] ${
+                rowIndex > 0 ? "border-t border-line" : ""
+              }`}
+            >
+              <span className="pr-2 text-sm leading-snug text-ink-800">{row.label}</span>
+              {field.scale.map((scale) => {
+                const optionId = `${id}-${row.key}-${scale.value}`;
+                const active = ratings[row.key] === scale.value;
+                return (
+                  <label
+                    key={scale.value}
+                    htmlFor={optionId}
+                    title={scale.label}
+                    className={`mx-auto flex h-11 w-full max-w-11 cursor-pointer items-center justify-center rounded-sm border ${
+                      active ? "border-forest-600 bg-forest-50" : "border-transparent hover:border-line-strong"
+                    }`}
+                  >
+                    <span className="sr-only">{`${row.label}: ${scale.label}`}</span>
+                    <input
+                      id={optionId}
+                      type="radio"
+                      name={`${field.name}-${row.key}`}
+                      value={scale.value}
+                      checked={active}
+                      onChange={() => onChange({ ...ratings, [row.key]: scale.value })}
+                      className="h-5 w-5 accent-forest-600"
+                    />
+                  </label>
+                );
+              })}
+            </div>
+          ))}
         </div>
-        <div className="mt-2 text-xs text-ink-500 sm:hidden">Scale: {field.scale.map((s) => s.label).join(" / ")}</div>
+        <p className="mt-2 text-xs leading-relaxed text-ink-500">
+          Scale:{" "}
+          {field.scale.map((scale, i) => (
+            <span key={scale.value}>
+              {i + 1} {scale.label}
+              {i < field.scale.length - 1 ? " · " : ""}
+            </span>
+          ))}
+        </p>
         <ErrorText error={error} />
       </fieldset>
     );
