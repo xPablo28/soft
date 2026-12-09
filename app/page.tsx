@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ResearchFooter, ResearchHeader } from "@/components/ResearchHeader";
+import { isMisconfigured } from "@/lib/db";
 
 export const metadata = { title: "Student Hostel Reservation Study" };
+export const dynamic = "force-dynamic";
 
 const purposes = [
   "Test whether students would discover and reserve hostels online before travelling to campus.",
@@ -38,6 +40,19 @@ export default function HomePage() {
             ))}
           </ul>
         </section>
+
+        {isMisconfigured() && (
+          <div className="mt-8 border border-line bg-amber-bg px-4 py-3 text-sm leading-relaxed text-amber-ink">
+            <p className="font-semibold">Setup required</p>
+            <p className="mt-1">
+              The research database has not been connected yet, so surveys cannot accept responses. See the{" "}
+              <Link href="/setup" className="underline underline-offset-2">
+                setup instructions for the research team
+              </Link>
+              .
+            </p>
+          </div>
+        )}
 
         <h2 className="mt-8 text-sm font-semibold text-ink-950">Choose how you want to participate</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">

@@ -3,13 +3,18 @@ import Link from "next/link";
 import { ResearchFooter, ResearchHeader } from "@/components/ResearchHeader";
 import { SurveyForm } from "@/components/SurveyForm";
 import { SURVEY_META } from "@/lib/study";
+import { isMisconfigured } from "@/lib/db";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: SURVEY_META.manager.title,
   description: SURVEY_META.manager.description,
 };
 
+export const dynamic = "force-dynamic";
+
 export default function ManagerSurveyPage() {
+  if (isMisconfigured()) redirect("/setup");
   return (
     <div className="flex min-h-dvh flex-col">
       <ResearchHeader current="manager" />

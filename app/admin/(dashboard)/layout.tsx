@@ -1,10 +1,12 @@
-import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
+import { isMisconfigured } from "@/lib/db";
+import { redirect } from "next/navigation";
 import { AdminNav } from "@/components/AdminNav";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  if (isMisconfigured()) redirect("/setup");
   const session = await getSession();
   if (!session) redirect("/admin/login");
   return (

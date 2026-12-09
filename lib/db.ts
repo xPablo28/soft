@@ -82,6 +82,22 @@ function createPostgres(url: string): Db {
   };
 }
 
+/** True when running on a serverless platform without a database. */
+export function isMisconfigured(): boolean {
+  if (process.env.DATABASE_URL?.trim()) return false;
+  return Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+}
+
+export class DatabaseNotConfiguredError extends Error {
+  constructor() {
+    super(
+      "No database is configured. Set the DATABASE_URL environment variable to a PostgreSQL connection string " +
+        "(for example a Supabase project) and redeploy.",
+    );
+    this.name = "DatabaseNotConfiguredError";
+  }
+}
+
 function createPglite(): Db {
   const dataDir = process.env.PGLITE_DATA_DIR ?? path.join(process.cwd(), ".data", "pglite");
   fs.mkdirSync(dataDir, { recursive: true });
@@ -160,6 +176,7 @@ async function bootstrapAdmin(db: Db) {
 }
 
 export function getDb(): Promise<Db> {
+  if (isMisconfigured()) return Promise.reject(new DatabaseNotConfiguredError());
   cache.db ??= (async () => {
     const url = process.env.DATABASE_URL?.trim();
     const db = url ? createPostgres(url) : createPglite();

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { LoginForm } from "@/components/LoginForm";
+import { isMisconfigured } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Administrator sign-in" };
 export const dynamic = "force-dynamic";
@@ -11,6 +12,7 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
+  if (isMisconfigured()) redirect("/setup");
   const session = await getSession();
   if (session) redirect("/admin");
   const params = await searchParams;
