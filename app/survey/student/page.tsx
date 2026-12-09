@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ResearchFooter, ResearchHeader } from "@/components/ResearchHeader";
+import { SurveyForm } from "@/components/SurveyForm";
+import { SURVEY_META } from "@/lib/study";
+
+export const metadata: Metadata = {
+  title: SURVEY_META.student.title,
+  description: SURVEY_META.student.description,
+};
+
+export default function StudentSurveyPage() {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <ResearchHeader current="student" />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-6 sm:py-10">
+        <div className="mb-4">
+          <Link href="/" className="text-xs font-medium text-ink-500 hover:text-ink-900">
+            ← Research information
+          </Link>
+          <h1 className="mt-2 text-xl font-semibold text-ink-950 sm:text-2xl">Student survey</h1>
+          <p className="mt-1 text-sm text-ink-600">
+            {SURVEY_META.student.description} {SURVEY_META.student.minutes}.
+          </p>
+        </div>
+        <SurveyForm type="student" />
+      </main>
+      <ResearchFooter />
+    </div>
+  );
+}

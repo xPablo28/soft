@@ -1,0 +1,40 @@
+{
+  "name": "hostel-research",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Market research collection system for the student hostel advance reservation study (Accra, Ghana).",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "admin:create": "node scripts/create-admin.mjs",
+    "test:e2e": "node scripts/e2e.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "prestart": "node scripts/copy-schema.mjs",
+    "prebuild": "node scripts/copy-schema.mjs",
+    "dev:db": "node scripts/dev.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.5.4",
+    "@electric-sql/pglite-socket": "^0.3.3",
+    "@fontsource-variable/inter": "5.3.1",
+    "next": "15.5.29",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "3.11.3",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.18.12",
+    "@types/pg": "8.15.6",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.2.4",
+    "puppeteer-core": "24.30.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}
