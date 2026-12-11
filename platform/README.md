@@ -1,8 +1,11 @@
 # Hostel Ghana — student accommodation marketplace
 
-A marketplace where Ghanaian students find hostels near their university, book a room instantly, or
-pay a small advance to reserve one while they wait for admission. Hostel managers list and manage their
-rooms; administrators verify listings and run the money.
+A website where Ghanaian students find hostels near their university and book a room. Hostel managers
+list and manage their rooms; administrators verify listings and run the money.
+
+The public site presents one path: a hostel page shows its rooms and a single "Book a room" action.
+Holding a room early, while an admission decision is pending, is documented on `/reserve` and arranged
+through support rather than offered as a second checkout alongside booking.
 
 ## What the product does
 
@@ -10,9 +13,10 @@ rooms; administrators verify listings and run the money.
   categories, house rules, security information and distance from campus.
 - **Instant booking** — a room is held for 20 minutes while the student pays. The booking is confirmed
   only after the payment provider is asked, server to server, whether the money actually arrived.
-- **Advance reservation** — three packages (one week GH₵100, two weeks GH₵150, one month GH₵280). The
-  student pays first; the manager then confirms the allocation. The one-month package makes the manager
-  eligible for GH₵140 compensation, payable in the next settlement.
+- **Advance reservation** — three packages (one week GH₵100, two weeks GH₵150, one month GH₵280),
+  arranged through support and served by `POST /api/reservations`. The student pays first; the manager
+  then confirms the allocation. The one-month package makes the manager eligible for GH₵140
+  compensation, payable in the next settlement. It is never presented to visitors as a mode of booking.
 - **Money** — every movement is an immutable `ledger_entries` row. The platform commission, the amount
   payable to the manager and the manager compensation are recorded separately and never shown to
   students.
@@ -46,6 +50,11 @@ first start; `npm run schema` applies it to an already-running database without 
 | Manager | `manager@hostelghana.test` | `Manager-Passw0rd-2027` | `/manager` |
 | Support | `support@hostelghana.test` | `Support-Passw0rd-2027` | `/support` |
 | Ambassador | `ama@hostelghana.test` | `Ama-Passw0rd-2027` | `/ambassador` |
+| Manager | `kwame@hostelghana.test` | `Manager-Passw0rd-2027` | `/manager` (Adom, Legon View, Tesano) |
+| Manager | `abena@hostelghana.test` | `Manager-Passw0rd-2027` | `/manager` (Kumasi Central, Madina Transit) |
+
+Five approved listings with photographs, room categories and prices ship with the development database
+so the directory, search and booking flow can be used end to end without creating a hostel first.
 
 Sign-in is rate limited: six failed attempts lock an email for 15 minutes (`auth_throttle`). To clear a
 lock while developing, delete the matching `email:<address>` row.
