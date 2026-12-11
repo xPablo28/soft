@@ -20,15 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function HostelPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ mode?: string }>;
-}) {
+export default async function HostelPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { mode } = await searchParams;
   const hostel = await getHostelBySlug(slug);
   if (!hostel) notFound();
 
@@ -45,7 +38,6 @@ export default async function HostelPage({
   ]);
 
   const availableRooms = categories.reduce((sum, item) => sum + item.available_rooms, 0);
-  const reserveSlots = categories.reduce((sum, item) => sum + Math.max(0, item.reservation_slots - item.reservation_slots_committed), 0);
   const amenities = hostel.facilities;
   const rating =
     reviews.length > 0 ? reviews.reduce((sum, review) => sum + review.overall_rating, 0) / reviews.length : null;
@@ -150,7 +142,6 @@ export default async function HostelPage({
                       <th className={ui.th}>Sleeps</th>
                       <th className={ui.th}>Price</th>
                       <th className={ui.th}>Available</th>
-                      <th className={ui.th}>Reservation slots</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -169,10 +160,6 @@ export default async function HostelPage({
                           <span className="block text-xs text-ink-500">per {category.billing_period}</span>
                         </td>
                         <td className={ui.td}>{category.available_rooms}</td>
-                        <td className={ui.td}>
-                          {Math.max(0, category.reservation_slots - category.reservation_slots_committed)} of{" "}
-                          {category.reservation_slots}
-                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -287,10 +274,6 @@ export default async function HostelPage({
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-500">Available rooms</dt>
                 <dd className="font-medium text-ink-900">{availableRooms}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-ink-500">Reservation slots free</dt>
-                <dd className="font-medium text-ink-900">{reserveSlots}</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-500">Cheapest room</dt>

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { query } from "@/lib/db";
+import { getBrand } from "@/lib/settings";
 import { RESERVATION_PACKAGES } from "@/lib/areas";
 import { formatMoney } from "@/lib/money";
 import { PageHeader } from "@/components/ui";
 import { ui } from "@/lib/ui";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Reserve accommodation in advance" };
+export const metadata = { title: "Reserving a room in advance" };
 
 export default async function ReserveLandingPage({
   searchParams,
@@ -14,6 +15,7 @@ export default async function ReserveLandingPage({
   searchParams: Promise<{ university?: string }>;
 }) {
   const { university } = await searchParams;
+  const brand = await getBrand();
   const universities = await query<{
     id: string;
     name: string;
@@ -31,8 +33,8 @@ export default async function ReserveLandingPage({
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
       <PageHeader
         eyebrow="Advance reservation"
-        title="Reserve a room while you wait for admission"
-        description="If you have applied to a university and are still waiting for your admission decision, you can hold a room near your preferred campus now. The reservation runs for the period you pay for."
+        title="Hold a room while you wait for admission"
+        description="If you have applied to a university and are still waiting for your admission decision, you can hold a room near your preferred campus now. Reservations are arranged with our team, which confirms the room with the hostel before anything is paid."
       />
 
       <section className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -63,14 +65,39 @@ export default async function ReserveLandingPage({
         ))}
       </section>
 
+      <section className="mt-6 border border-line bg-surface p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className={ui.h3}>Ask us to hold a room</h2>
+            <p className={`${ui.body} mt-1 max-w-2xl`}>
+              Tell us the university, the room category and which package you want. Our team checks the room with the
+              hostel, confirms the total with you, and only then takes the reservation fee.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/support" className={ui.btn}>
+              Start a request
+            </Link>
+            <p className={ui.meta}>
+              or email{" "}
+              <a href={`mailto:${brand.support_email}`} className="text-teal-700 underline underline-offset-2">
+                {brand.support_email}
+              </a>
+            </p>
+          </div>
+        </div>
+      </section>
+
       <section className="mt-8">
-        <h2 className={ui.h2}>Choose your university</h2>
-        <p className={`${ui.body} mt-1`}>We show hostels within reach of the campus you choose.</p>
+        <h2 className={ui.h2}>Browse hostels by university</h2>
+        <p className={`${ui.body} mt-1`}>
+          These are the rooms you could hold, campus by campus. The hostel pages show what is free right now.
+        </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {universities.map((item) => (
             <Link
               key={item.id}
-              href={`/hostels?university=${item.id}&mode=reserve`}
+              href={`/hostels?university=${item.id}`}
               className="flex items-center justify-between gap-3 border border-line bg-surface p-4 hover:border-teal-600"
             >
               <div>
@@ -79,7 +106,7 @@ export default async function ReserveLandingPage({
                   {item.city} · {item.hostel_count} hostel{Number(item.hostel_count) === 1 ? "" : "s"}
                 </p>
               </div>
-              <span className="text-sm font-medium text-teal-700">View →</span>
+              <span className="text-sm font-medium text-teal-700">View hostels →</span>
             </Link>
           ))}
         </div>
@@ -90,7 +117,8 @@ export default async function ReserveLandingPage({
           <h2 className={ui.h2}>How a reservation works</h2>
           <ol className="mt-3 space-y-2.5 text-sm leading-relaxed text-ink-700">
             <li>
-              <span className="font-semibold text-ink-950">1.</span> Choose your university, hostel and room category.
+              <span className="font-semibold text-ink-950">1.</span> Send us your university, hostel and room
+              category.
             </li>
             <li>
               <span className="font-semibold text-ink-950">2.</span> Choose 1 week, 2 weeks or 1 month and read the

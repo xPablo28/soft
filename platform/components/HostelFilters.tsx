@@ -48,7 +48,6 @@ export function HostelFilters({
     if (selectedFacilities.length) next.set("facilities", selectedFacilities.join(","));
     const sort = params.get("sort");
     if (sort) next.set("sort", sort);
-    if (params.get("mode")) next.set("mode", params.get("mode") as string);
     router.push(`/hostels${next.size ? `?${next.toString()}` : ""}`);
   }
 

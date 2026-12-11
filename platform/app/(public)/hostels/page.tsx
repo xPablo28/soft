@@ -19,7 +19,6 @@ type Search = {
   occupancy?: string;
   facilities?: string;
   sort?: string;
-  mode?: string;
 };
 
 function money(value: string | undefined): number | null {
@@ -30,7 +29,6 @@ function money(value: string | undefined): number | null {
 
 export default async function HostelsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
-  const reserveMode = sp.mode === "reserve";
 
   const [universities, campuses, areas, hostels] = await Promise.all([
     query<{ id: string; name: string; short_name: string | null }>(
@@ -66,23 +64,21 @@ export default async function HostelsPage({ searchParams }: { searchParams: Prom
     const params = new URLSearchParams();
     const base: Record<string, string | undefined> = { ...sp, ...overrides };
     for (const [key, value] of Object.entries(base)) {
-      if (value && key !== "mode") params.set(key, value);
+      if (value) params.set(key, value);
     }
-    if (reserveMode) params.set("mode", "reserve");
     return `/hostels${params.size ? `?${params.toString()}` : ""}`;
   }
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <header className="border-b border-line pb-6">
-        <p className={ui.label}>{reserveMode ? "Advance reservation" : "Hostel directory"}</p>
+        <p className={ui.label}>Hostel directory</p>
         <h1 className={`${ui.h1} mt-1`}>
           {selectedUniversity ? `Hostels near ${selectedUniversity.name}` : "Verified student hostels"}
         </h1>
         <p className={`${ui.body} mt-2 max-w-2xl`}>
-          {reserveMode
-            ? "Choose a hostel and reserve a room before your admission decision. The manager confirms the allocation before the reservation is confirmed."
-            : "Every listing is submitted by its manager and verified by our team. Prices and availability below come from the hostels themselves."}
+          Every listing is submitted by its manager and verified by our team. Prices and availability below come
+          from the hostels themselves.
         </p>
       </header>
 
@@ -139,7 +135,7 @@ export default async function HostelsPage({ searchParams }: { searchParams: Prom
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {hostels.map((hostel) => (
-                <HostelCardView key={hostel.id} hostel={hostel} reserveMode={reserveMode} />
+                <HostelCardView key={hostel.id} hostel={hostel} />
               ))}
             </div>
           )}

@@ -50,7 +50,7 @@ export default async function AdminBookingsPage({ searchParams }: { searchParams
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Mode A"
+        eyebrow="Instant booking"
         title="Instant bookings"
         description="Bookings are only confirmed after the payment has been verified server-side. A held room expires automatically; a confirmed booking always has a paid transaction."
       />

@@ -31,7 +31,6 @@ export type HostelSearch = {
   occupancy?: number | null;
   facilities?: string[];
   onlyAvailable?: boolean;
-  reserveMode?: boolean;
   sort?: "distance" | "price" | "newest";
   limit?: number;
   offset?: number;

@@ -97,7 +97,7 @@ export default async function UniversitiesPage() {
                       Hostels near {university.short_name ?? university.name}
                     </Link>
                     <Link href={`/reserve?university=${university.id}`} className={ui.btnSecondary}>
-                      Reserve in advance
+                      Reserving early
                     </Link>
                   </div>
                 </div>

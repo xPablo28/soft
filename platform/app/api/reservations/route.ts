@@ -19,7 +19,7 @@ type Packages = Record<
 
 /**
  * POST /api/reservations
- * Advance reservation (Mode B). The price is read from platform settings, never
+ * Advance reservation. The price is read from platform settings, never
  * from the request. A reservation slot is checked under a row lock so managers
  * cannot over-commit inventory.
  */

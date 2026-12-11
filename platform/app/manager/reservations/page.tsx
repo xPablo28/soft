@@ -35,7 +35,7 @@ export default async function ManagerReservationsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Mode B"
+        eyebrow="Advance reservation"
         title="Advance reservations"
         description="Confirm that a room has genuinely been allocated before a reservation is shown to the student as confirmed. Committed rooms cannot be sold to anyone else during the reservation period."
       />

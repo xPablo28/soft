@@ -51,7 +51,7 @@ export default async function AdminReservationsPage({ searchParams }: { searchPa
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Mode B"
+        eyebrow="Advance reservation"
         title="Advance reservations"
         description="Reservations are managed by the hostel manager. Administrators step in when an allocation is rejected, a reservation is disputed, or an extension or refund decision is needed."
       />

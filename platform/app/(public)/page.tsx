@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { query } from "@/lib/db";
 import { formatMoneyShort } from "@/lib/money";
-import { RESERVATION_PACKAGES } from "@/lib/areas";
 import { ui } from "@/lib/ui";
 import { HomeSearch } from "@/components/HomeSearch";
 
@@ -59,11 +58,18 @@ export default async function HomePage() {
           <div className="max-w-2xl">
             <p className={ui.label}>Student accommodation in Ghana</p>
             <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight text-ink-950 sm:text-4xl">
-              Find a hostel near your campus, and reserve it before admission.
+              Find a hostel near your campus.
             </h1>
             <p className="mt-3 text-[15px] leading-relaxed text-ink-600">
-              Every hostel is listed by its manager and checked by our team before students can see it.
-              Book a room for the academic year, or hold a room while you wait for your admission decision.
+              Every hostel is listed by its manager and checked by our team before students can see it. Compare
+              room prices and what is free, then book the room you want on the hostel&apos;s page.
+            </p>
+            <p className="mt-3 text-[13px] leading-relaxed text-ink-500">
+              Still waiting on an admission decision?{" "}
+              <Link href="/reserve" className="text-teal-700 underline underline-offset-2">
+                See how holding a room early works
+              </Link>
+              .
             </p>
           </div>
           <div className="mt-7">
@@ -78,7 +84,7 @@ export default async function HomePage() {
             </div>
             <div>
               <dt className="text-xs text-ink-500">Approved hostels</dt>
-              <dd className="mt-1 text-lg font-semibold text-ink-950">{hostels.length < 6 ? hostels.length : hostels.length}</dd>
+              <dd className="mt-1 text-lg font-semibold text-ink-950">{hostels.length}</dd>
             </div>
             <div>
               <dt className="text-xs text-ink-500">Rooms currently available</dt>
@@ -91,56 +97,46 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Two ways to secure a room */}
+      {/* How booking works */}
       <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-        <h2 className={ui.h2}>Two ways to secure your accommodation</h2>
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <h2 className={ui.h2}>How booking a room works</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <article className={ui.card}>
-            <p className={ui.label}>Mode A</p>
-            <h3 className="mt-1 text-lg font-semibold text-ink-950">Book a room now</h3>
+            <p className={ui.label}>Step 1</p>
+            <h3 className="mt-1 text-lg font-semibold text-ink-950">Find a hostel near your campus</h3>
             <p className={`${ui.body} mt-2`}>
-              For students who already have admission. Compare verified hostels, choose a room category and pay
-              the accommodation price. The room is locked while your payment is verified, and confirmed only
-              when the provider confirms it.
+              Search by university or browse the directory. Every listing is submitted by its manager and
+              checked by our team before it appears here.
             </p>
-            <ul className="mt-4 space-y-1.5 text-sm text-ink-700">
-              <li>Room held during payment, released automatically if payment fails</li>
-              <li>Booking reference and receipt in your dashboard</li>
-              <li>Hostel manager notified the moment payment clears</li>
-            </ul>
-            <Link href="/hostels" className={`${ui.btn} mt-5`}>
-              Browse hostels
-            </Link>
           </article>
-          <article className={`${ui.card} border-teal-600/40`}>
-            <div className="flex items-center justify-between gap-3">
-              <p className={ui.label}>Mode B — advance reservation</p>
-              <span className="rounded-sm bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800">
-                Before admission
-              </span>
-            </div>
-            <h3 className="mt-1 text-lg font-semibold text-ink-950">Reserve while you wait</h3>
+          <article className={ui.card}>
+            <p className={ui.label}>Step 2</p>
+            <h3 className="mt-1 text-lg font-semibold text-ink-950">Choose a room and your dates</h3>
             <p className={`${ui.body} mt-2`}>
-              Reserve a room near your preferred university before your admission decision arrives. Choose a
-              reservation period; the hostel manager confirms the allocation, and you keep the reservation
-              until it expires.
+              Each hostel publishes its room categories with the price, how many people a room takes and how
+              many rooms are free right now.
             </p>
-            <div className="mt-4 grid gap-2 sm:grid-cols-3">
-              {RESERVATION_PACKAGES.map((pkg) => (
-                <div
-                  key={pkg.code}
-                  className={`border p-3 ${pkg.recommended ? "border-teal-600 bg-teal-50/50" : "border-line"}`}
-                >
-                  <p className="text-xs font-medium text-ink-600">{pkg.label}</p>
-                  <p className="mt-1 text-lg font-semibold text-ink-950">{formatMoneyShort(pkg.amountMinor)}</p>
-                  {pkg.recommended && <p className="mt-0.5 text-[11px] font-semibold text-teal-800">Best value</p>}
-                </div>
-              ))}
-            </div>
-            <Link href="/reserve" className={`${ui.btn} mt-5`}>
-              Start a reservation
-            </Link>
           </article>
+          <article className={ui.card}>
+            <p className={ui.label}>Step 3</p>
+            <h3 className="mt-1 text-lg font-semibold text-ink-950">Pay and get your room confirmed</h3>
+            <p className={`${ui.body} mt-2`}>
+              The room is held for 20 minutes while your payment is verified. You get a booking reference and a
+              receipt, and the hostel manager is told the moment it clears.
+            </p>
+          </article>
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <Link href="/hostels" className={ui.btn}>
+            Browse hostels
+          </Link>
+          <p className={ui.meta}>
+            Arriving before your admission decision?{" "}
+            <Link href="/reserve" className="text-teal-700 underline underline-offset-2">
+              Read about reserving early
+            </Link>
+            .
+          </p>
         </div>
       </section>
 

@@ -3,13 +3,13 @@ import { formatMoneyShort } from "@/lib/money";
 import type { HostelCard } from "@/lib/hostels";
 import { ui } from "@/lib/ui";
 
-export function HostelCardView({ hostel, reserveMode }: { hostel: HostelCard; reserveMode?: boolean }) {
+export function HostelCardView({ hostel }: { hostel: HostelCard }) {
   const price = hostel.starting_price_minor ? Number(hostel.starting_price_minor) : null;
   const available = Number(hostel.available_rooms);
 
   return (
     <article className="flex h-full flex-col border border-line bg-surface hover:border-teal-600">
-      <Link href={`/hostels/${hostel.slug}${reserveMode ? "?mode=reserve" : ""}`} className="block">
+      <Link href={`/hostels/${hostel.slug}`} className="block">
         <div className="aspect-[16/10] w-full overflow-hidden bg-paper">
           {hostel.photo_id ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -26,7 +26,7 @@ export function HostelCardView({ hostel, reserveMode }: { hostel: HostelCard; re
       </Link>
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-2">
-          <Link href={`/hostels/${hostel.slug}${reserveMode ? "?mode=reserve" : ""}`} className="text-sm font-semibold text-ink-950 hover:text-teal-800">
+          <Link href={`/hostels/${hostel.slug}`} className="text-sm font-semibold text-ink-950 hover:text-teal-800">
             {hostel.name}
           </Link>
           <span className="shrink-0 rounded-sm bg-teal-50 px-1.5 py-0.5 text-[11px] font-medium text-teal-800">
@@ -69,11 +69,8 @@ export function HostelCardView({ hostel, reserveMode }: { hostel: HostelCard; re
           </ul>
         )}
         <div className="mt-auto pt-3">
-          <Link
-            href={`/hostels/${hostel.slug}${reserveMode ? "?mode=reserve" : ""}`}
-            className={`${ui.btn} w-full`}
-          >
-            {reserveMode ? "Reserve this hostel" : "View rooms"}
+          <Link href={`/hostels/${hostel.slug}`} className={`${ui.btn} w-full`}>
+            View rooms
           </Link>
         </div>
       </div>

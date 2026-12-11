@@ -28,7 +28,7 @@ export async function SiteFooter() {
             <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">Students</p>
             <ul className="mt-3 space-y-2 text-sm text-ink-700">
               <li><Link href="/hostels" className="hover:text-teal-700">Find a hostel</Link></li>
-              <li><Link href="/reserve" className="hover:text-teal-700">Reserve before admission</Link></li>
+              <li><Link href="/reserve" className="hover:text-teal-700">Reserving before admission</Link></li>
               <li><Link href="/register?role=student" className="hover:text-teal-700">Create an account</Link></li>
               <li><Link href="/support" className="hover:text-teal-700">Support centre</Link></li>
             </ul>

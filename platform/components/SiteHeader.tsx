@@ -26,7 +26,7 @@ export async function SiteHeader() {
             Universities
           </Link>
           <Link href="/reserve" className="rounded-sm px-3 py-2 text-ink-700 hover:bg-paper hover:text-ink-950">
-            Reserve in advance
+            Reserving early
           </Link>
           <Link href="/support" className="rounded-sm px-3 py-2 text-ink-700 hover:bg-paper hover:text-ink-950">
             Support
