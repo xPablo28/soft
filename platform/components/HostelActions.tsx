@@ -133,7 +133,7 @@ export function HostelActions({
         </div>
 
         <div className="border-t border-line pt-3">
-          <div className="flex items-baseline justify-between">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
             <span className="text-sm text-ink-600">Accommodation price</span>
             <span className="text-lg font-semibold text-ink-950">{total}</span>
           </div>

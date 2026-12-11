@@ -26,6 +26,23 @@ through support rather than offered as a second checkout alongside booking.
 All amounts are stored as **minor units** (pesewas) in `bigint` columns. References follow
 `STU-`/`BK-`/`RSV-`/`TXN-`/`TKT-`/`REF-`/`SET-` sequences.
 
+## Motion and depth
+
+The interface is deliberately flat, so depth comes from movement rather than
+ornament. `components/Motion.tsx` is the only controller: it reveals sections as
+they scroll in, leans hostel cards towards the pointer, and keeps a single rAF
+loop for all of it. `components/HeroScene.tsx` puts three real listing
+photographs on one perspective plane with live counts floating beside them.
+
+Two rules keep this safe:
+
+- **Nothing depends on JavaScript.** Hiding a section requires the `js-reveal`
+  class, which only the client controller adds, and `prefers-reduced-motion`
+  neutralises every transform and animation. A failed script load or a visitor
+  who opts out sees the complete, static page.
+- **Tilt is pointer-only.** It is gated on `(hover: hover) and (pointer: fine)`,
+  so touch screens never get a card stuck mid-rotation.
+
 ## Running it locally
 
 ```bash

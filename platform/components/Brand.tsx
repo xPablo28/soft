@@ -36,7 +36,9 @@ export function Brand({
       <BrandMark short={short} />
       <span className="leading-tight">
         <span className="block text-sm font-semibold text-ink-950">{name}</span>
-        <span className="block text-[11px] text-ink-500">{subtitle ?? "Student accommodation, Ghana"}</span>
+        <span className="hidden text-[11px] text-ink-500 sm:block">
+          {subtitle ?? "Student accommodation, Ghana"}
+        </span>
       </span>
     </Link>
   );

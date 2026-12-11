@@ -4,6 +4,8 @@ export const ui = {
   containerNarrow: "mx-auto w-full max-w-3xl px-4 sm:px-6",
   card: "border border-line bg-surface p-5 sm:p-6",
   cardTight: "border border-line bg-surface p-4",
+  /** Card that leans towards the pointer; needs a `.stage` parent for perspective. */
+  cardTilt: "tilt",
   btn: "inline-flex h-10 items-center justify-center gap-2 rounded-sm bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60",
   btnSecondary:
     "inline-flex h-10 items-center justify-center gap-2 rounded-sm border border-line-strong bg-surface px-4 text-sm font-medium text-ink-800 hover:border-ink-400",

@@ -8,7 +8,12 @@ export function HostelCardView({ hostel }: { hostel: HostelCard }) {
   const available = Number(hostel.available_rooms);
 
   return (
-    <article className="flex h-full flex-col border border-line bg-surface hover:border-teal-600">
+    <article className="stage h-full">
+      <div
+        data-tilt
+        data-tilt-strength="6"
+        className={`${ui.cardTilt} flex h-full flex-col border border-line bg-surface hover:border-teal-600`}
+      >
       <Link href={`/hostels/${hostel.slug}`} className="block">
         <div className="aspect-[16/10] w-full overflow-hidden bg-paper">
           {hostel.photo_id ? (
@@ -69,10 +74,11 @@ export function HostelCardView({ hostel }: { hostel: HostelCard }) {
           </ul>
         )}
         <div className="mt-auto pt-3">
-          <Link href={`/hostels/${hostel.slug}`} className={`${ui.btn} w-full`}>
+          <Link href={`/hostels/${hostel.slug}`} className={`${ui.btn} sheen w-full`}>
             View rooms
           </Link>
         </div>
+      </div>
       </div>
     </article>
   );

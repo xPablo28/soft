@@ -65,11 +65,188 @@ button {
   transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
 }
 
+/* ---------------------------------------------------------------------------
+   Motion and depth
+   The layout is flat and mostly square-cornered by design, so movement is the
+   only thing that gives it depth: elements settle into place as they are
+   scrolled past, cards lean towards the pointer, and the hero photograph sits
+   on a real perspective plane. Everything below is inert until JavaScript adds
+   the `is-ready` class, so a failed script load leaves a fully readable page,
+   and everything is neutralised by prefers-reduced-motion at the end.
+   --------------------------------------------------------------------------- */
+
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes drift {
+  from { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sweep {
+  from { transform: translate3d(-120%, 0, 0); }
+  to { transform: translate3d(220%, 0, 0); }
+}
+@keyframes float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -7px, 0); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes grid-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@layer components {
+  /* Scroll reveal: hidden only while JS is available to reveal it. */
+  .reveal {
+    opacity: 1;
+  }
+  .js-reveal .reveal {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition: opacity 620ms cubic-bezier(0.22, 1, 0.36, 1), transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+  }
+  .js-reveal .reveal[data-shown="true"] {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+
+  /* Entrance used by the hero copy, which is above the fold. */
+  .intro {
+    animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--intro-delay, 0ms);
+  }
+
+  /* 3D stage. The parent supplies perspective, the inner element rotates. */
+  .stage {
+    perspective: 1100px;
+    perspective-origin: 50% 45%;
+  }
+  .tilt {
+    transform-style: preserve-3d;
+    transform:
+      rotateX(var(--tilt-x, 0deg))
+      rotateY(var(--tilt-y, 0deg))
+      translate3d(0, var(--lift, 0px), 0);
+    transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 380ms ease;
+    will-change: transform;
+  }
+  .tilt[data-tilting="true"] {
+    transition-duration: 90ms;
+  }
+  /* Children lift off the card surface; the amount is set per element. */
+  .lift-1 { transform: translateZ(28px); }
+  .lift-2 { transform: translateZ(52px); }
+  .lift-3 { transform: translateZ(78px); }
+
+  /* Card hover: a short lift plus a deeper shadow, no movement on touch. */
+  @media (hover: hover) and (pointer: fine) {
+    .card-lift {
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease, border-color 160ms ease;
+    }
+    .card-lift:hover {
+      transform: translate3d(0, -4px, 0);
+      box-shadow: 0 18px 36px -22px rgb(15 27 45 / 0.42);
+    }
+    .card-lift:hover .card-lift-photo {
+      transform: scale(1.045);
+    }
+  }
+  .card-lift-photo {
+    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* A soft sheen that crosses a surface once on hover. */
+  .sheen {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 45%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.28), transparent);
+    transform: translate3d(-120%, 0, 0);
+    pointer-events: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sheen:hover::after {
+      animation: sweep 900ms ease;
+    }
+  }
+
+  /* Hero backdrop: faint engineering grid on a slow horizon, plus two slow
+     rotating rings that read as depth without competing with the copy. */
+  .blueprint {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgb(15 27 45 / 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(15 27 45 / 0.055) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(ellipse 78% 72% at 62% 42%, #000 30%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 78% 72% at 62% 42%, #000 30%, transparent 78%);
+    animation: grid-fade 1200ms ease both;
+  }
+  .orbit {
+    position: absolute;
+    border: 1px solid rgb(21 122 99 / 0.34);
+    border-radius: 9999px;
+    pointer-events: none;
+  }
+  .orbit-dashed {
+    border-style: dashed;
+    border-color: rgb(15 27 45 / 0.22);
+    animation: spin-slow 46s linear infinite;
+  }
+
+  /* Floating price / availability chips around the hero photograph. */
+  .float-chip {
+    animation: float 7s ease-in-out infinite;
+    animation-delay: var(--float-delay, 0ms);
+  }
+
+  /* Progress underline for step cards and list rows. */
+  .rule-grow {
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal[data-shown="true"] .rule-grow {
+    transform: scaleX(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  /* Motion is decoration here: never hide content when it is switched off. */
+  .js-reveal .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .tilt {
+    transform: none !important;
+  }
+  .blueprint,
+  .orbit-dashed,
+  .float-chip {
+    animation: none !important;
   }
 }

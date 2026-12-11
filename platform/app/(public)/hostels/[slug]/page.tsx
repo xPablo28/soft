@@ -79,14 +79,18 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
             </div>
           </div>
 
-          {/* Gallery */}
-          <div className="mt-4">
+          {/* Gallery: one perspective plane, leaning back a couple of degrees. */}
+          <div className="stage mt-4">
             {photos.length === 0 ? (
               <div className="flex aspect-[16/9] w-full items-center justify-center border border-line bg-surface text-sm text-ink-500">
                 The manager has not added photographs yet.
               </div>
             ) : (
-              <div className={`grid gap-2 ${photos.length > 1 ? "sm:grid-cols-3" : ""}`}>
+              <div
+                data-tilt
+                data-tilt-strength="4"
+                className={`${ui.cardTilt} grid gap-2 ${photos.length > 1 ? "sm:grid-cols-3" : ""}`}
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`/api/hostels/photo/${photos[0].id}`}
