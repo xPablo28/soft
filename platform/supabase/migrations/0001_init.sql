@@ -100,13 +100,10 @@ create table if not exists student_universities (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references users(id) on delete cascade,
   university_id uuid not null,
-  campus_id uuid references campuses(id) on delete set null,
   is_preferred boolean not null default false,
   created_at timestamptz not null default now(),
   unique (student_id, university_id)
 );
--- Existing installs (the column was added after the first release).
-alter table student_universities add column if not exists campus_id uuid references campuses(id) on delete set null;
 
 -- Hostel managers
 create table if not exists hostel_managers (
@@ -155,6 +152,11 @@ create table if not exists campuses (
   created_at timestamptz not null default now(),
   unique (university_id, name)
 );
+
+-- This reference can only be added after campuses exists; keep it idempotent for
+-- both new databases and installs that already have the column.
+alter table student_universities
+  add column if not exists campus_id uuid references campuses(id) on delete set null;
 
 -- Forward references are added defensively so this file can be re-applied.
 do $$
