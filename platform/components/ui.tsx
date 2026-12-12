@@ -16,8 +16,8 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-3 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        {eyebrow && <p className={ui.label}>{eyebrow}</p>}
-        <h1 className={`${ui.h1} mt-1`}>{title}</h1>
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+        <h1 className="display mt-2 text-[2.1rem] text-ink-950 sm:text-[2.7rem]">{title}</h1>
         {description && <p className={`${ui.body} mt-2 max-w-2xl`}>{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

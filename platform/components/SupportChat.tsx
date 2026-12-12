@@ -129,12 +129,12 @@ export function SupportChat({ line, signedInName }: { line: Line; signedInName?:
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
-          className="relative inline-flex h-12 items-center gap-2 rounded-full bg-teal-700 px-4 text-sm font-semibold text-white shadow-[0_16px_40px_-16px_rgb(10_79_65/0.8)] transition hover:bg-teal-800"
+          className="relative inline-flex h-12 items-center gap-2 rounded-full bg-teal-700 px-4 text-sm font-semibold text-white shadow-[0_18px_44px_-16px_rgb(207_68_9/0.85)] transition hover:bg-teal-800"
         >
           {open ? <CloseIcon /> : <ChatIcon />}
           {open ? "Close" : "Chat with us"}
           {!open && unread > 0 && (
-            <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-bg px-1 text-[10px] font-bold text-amber-ink">
+            <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ink-950 px-1 text-[10px] font-bold text-paper">
               {unread}
             </span>
           )}
@@ -144,7 +144,7 @@ export function SupportChat({ line, signedInName }: { line: Line; signedInName?:
       {open && (
         <section
           aria-label="Support chat"
-          className="fixed bottom-20 right-3 z-40 flex max-h-[min(34rem,calc(100dvh-7rem))] w-[min(23rem,calc(100vw-1.5rem))] flex-col border border-line bg-surface shadow-[0_30px_80px_-40px_rgb(15_27_45/0.7)] sm:bottom-24 sm:right-6"
+          className="fixed bottom-20 right-3 z-40 flex max-h-[min(34rem,calc(100dvh-7rem))] w-[min(23rem,calc(100vw-1.5rem))] flex-col border border-line bg-surface shadow-[0_30px_80px_-40px_rgb(10_10_11/0.7)] sm:bottom-24 sm:right-6"
         >
           <header className="border-b border-line bg-paper px-4 py-3">
             <div className="flex items-center justify-between gap-2">

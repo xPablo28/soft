@@ -54,55 +54,61 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero: search is the primary action, not a slogan. */}
-      <section className="relative overflow-hidden border-b border-line bg-surface">
+      {/* Hero: the dark anchor of the page. Search is the primary action. */}
+      <section className="relative overflow-hidden border-b border-ink-950 bg-ink-950 text-paper">
         <div aria-hidden="true" className="blueprint" />
-        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-40 top-1/3 h-[520px] w-[520px] rounded-full bg-teal-700/12 blur-[120px]"
+        />
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] lg:gap-10">
           <div className="max-w-2xl">
-            <p className={`${ui.label} intro`}>Student accommodation in Ghana</p>
+            <p className="intro eyebrow !text-paper/45">Student accommodation in Ghana</p>
             <h1
-              className="intro mt-2 text-3xl font-semibold leading-tight tracking-tight text-ink-950 sm:text-4xl"
+              className="intro display mt-5 text-[2.6rem] text-paper sm:text-[3.6rem] lg:text-[4rem]"
               style={{ "--intro-delay": "70ms" } as React.CSSProperties}
             >
-              Find a hostel near your campus.
+              Find a hostel
+              <br />
+              near your campus<span className="text-teal-700">.</span>
             </h1>
             <p
-              className="intro mt-3 text-[15px] leading-relaxed text-ink-600"
+              className="intro mt-5 max-w-lg text-[15px] leading-relaxed text-paper/65"
               style={{ "--intro-delay": "140ms" } as React.CSSProperties}
             >
               Every hostel is listed by its manager and checked by our team before students can see it. Compare
               room prices and what is free, then book the room you want on the hostel&apos;s page.
             </p>
-            <div className="intro mt-6" style={{ "--intro-delay": "210ms" } as React.CSSProperties}>
+            <div className="intro mt-8" style={{ "--intro-delay": "210ms" } as React.CSSProperties}>
               <HomeSearch
                 universities={universities.map((u) => ({ id: u.id, name: u.name, city: u.city }))}
               />
             </div>
             <p
-              className="intro mt-3 text-[13px] leading-relaxed text-ink-500"
+              className="intro mt-4 text-[13px] leading-relaxed text-paper/45"
               style={{ "--intro-delay": "280ms" } as React.CSSProperties}
             >
               Still waiting on an admission decision?{" "}
-              <Link href="/reserve" className="text-teal-700 underline underline-offset-2">
+              <Link href="/reserve" className="text-teal-100 underline decoration-teal-700/60 underline-offset-4 hover:text-teal-600">
                 See how holding a room early works
               </Link>
               .
             </p>
             <dl
-              className="intro mt-8 grid max-w-xl grid-cols-3 gap-4 border-t border-line pt-6"
+              className="intro mt-10 grid max-w-xl grid-cols-3 gap-4 border-t border-white/15 pt-6"
               style={{ "--intro-delay": "350ms" } as React.CSSProperties}
             >
               <div>
-                <dt className="text-xs text-ink-500">Universities</dt>
-                <dd className="mt-1 text-xl font-semibold tracking-tight text-ink-950">{universities.length}</dd>
+                <dt className="text-[0.65rem] font-medium uppercase tracking-[0.14em] text-paper/40">Universities</dt>
+                <dd className="mt-1.5 text-2xl font-semibold tracking-tight text-paper">{universities.length}</dd>
               </div>
-              <div className="border-l border-line pl-4">
-                <dt className="text-xs text-ink-500">Approved hostels</dt>
-                <dd className="mt-1 text-xl font-semibold tracking-tight text-ink-950">{hostels.length}</dd>
+              <div className="border-l border-white/15 pl-4">
+                <dt className="text-[0.65rem] font-medium uppercase tracking-[0.14em] text-paper/40">Approved hostels</dt>
+                <dd className="mt-1.5 text-2xl font-semibold tracking-tight text-paper">{hostels.length}</dd>
               </div>
-              <div className="border-l border-line pl-4">
-                <dt className="text-xs text-ink-500">Rooms free now</dt>
-                <dd className="mt-1 text-xl font-semibold tracking-tight text-teal-800">
+              <div className="border-l border-white/15 pl-4">
+                <dt className="text-[0.65rem] font-medium uppercase tracking-[0.14em] text-paper/40">Rooms free now</dt>
+                <dd className="mt-1.5 text-2xl font-semibold tracking-tight text-teal-600">
                   {Number(roomCount[0]?.count ?? 0)}
                 </dd>
               </div>
@@ -128,16 +134,15 @@ export default async function HomePage() {
             />
           </div>
         </div>
-        <p className="relative mx-auto w-full max-w-6xl px-4 pb-8 text-xs text-ink-500 sm:px-6">
+        <p className="relative mx-auto w-full max-w-6xl px-4 pb-9 text-[11px] tracking-wide text-paper/30 sm:px-6">
           Live counts from the platform database. Listings appear only after verification.
         </p>
       </section>
 
-      {/* The walkthrough is a popup, not a section of its own: it opens itself
-          on a first visit and stays reachable from here afterwards. */}
+      {/* The walkthrough is a popup, not a section of its own. */}
       <section className="border-b border-line bg-surface">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <p className="text-sm text-ink-700">
+          <p className="text-sm text-ink-600">
             First time here? Take the three-step walkthrough of how booking a room works.
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -148,152 +153,196 @@ export default async function HomePage() {
                 payment is verified.
               </span>
             </noscript>
-            <Link href="/hostels" className={`${ui.btnSmall} sheen`}>
+            <Link href="/hostels" className="arrow-link text-sm font-medium text-ink-950 hover:text-teal-700">
               Browse hostels
+              <Arrow />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Universities */}
-      <section className="border-y border-line bg-surface">
-        <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-          <div className="flex items-end justify-between gap-4">
-            <div className="reveal" data-reveal>
-              <h2 className={ui.h2}>Universities and campuses</h2>
-              <p className={`${ui.body} mt-1`}>
-                Start from a campus to see hostels within walking or short transport distance.
-              </p>
-            </div>
-            <Link href="/universities" className="hidden text-sm font-medium text-teal-700 hover:underline sm:block">
-              View all
-            </Link>
+      {/* 01 — Universities, as an index of rows. */}
+      <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+        <div className="rule-top flex items-end justify-between gap-4 pt-5">
+          <div className="reveal" data-reveal>
+            <span className="eyebrow">01 — Where students study</span>
+            <h2 className="display mt-3 text-[1.9rem] text-ink-950 sm:text-[2.5rem]">Universities and campuses</h2>
           </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {universities.map((university, index) => (
-              <Link
-                key={university.id}
-                href={`/hostels?university=${university.id}`}
-                data-reveal
-                className="reveal card-lift border border-line bg-surface p-4 hover:border-teal-600"
-                style={{ "--reveal-delay": `${index * 70}ms` } as React.CSSProperties}
-              >
-                <p className="text-sm font-semibold text-ink-950">{university.short_name ?? university.name}</p>
-                <p className="mt-0.5 text-xs text-ink-600">{university.name}</p>
-                <p className="mt-2 text-xs text-ink-500">
-                  {university.city} · {university.campus_count} campus{Number(university.campus_count) === 1 ? "" : "es"}
-                </p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Recently approved hostels */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-        <div className="flex items-end justify-between gap-4">
-          <h2 className={`${ui.h2} reveal`} data-reveal>
-            Recently approved hostels
-          </h2>
-          <Link href="/hostels" className="text-sm font-medium text-teal-700 hover:underline">
-            All hostels
+          <Link href="/universities" className="arrow-link hidden shrink-0 whitespace-nowrap text-sm text-ink-700 hover:text-ink-950 sm:inline-flex">
+            View all
+            <Arrow />
           </Link>
         </div>
-        {hostels.length === 0 ? (
-          <div className="reveal mt-4 border border-dashed border-line-strong bg-surface px-5 py-10 text-center" data-reveal>
-            <p className="text-sm font-semibold text-ink-900">No hostels are listed yet</p>
-            <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-ink-600">
-              Hostels appear here after a manager submits a listing and our team verifies it. Managers can start
-              a listing from the manager dashboard.
-            </p>
-            <Link href="/register?role=manager" className={`${ui.btn} mt-4`}>
-              List your hostel
+
+        <div className="mt-7">
+          {universities.map((university, index) => (
+            <Link
+              key={university.id}
+              href={`/hostels?university=${university.id}`}
+              data-reveal
+              className="reveal index-row group"
+              style={{ "--reveal-delay": `${index * 60}ms` } as React.CSSProperties}
+            >
+              <span className="numeral numeral-ghost w-12 shrink-0 text-[1.6rem]">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-base font-semibold tracking-tight text-ink-950">
+                  {university.name}
+                </span>
+                <span className="mt-0.5 block text-xs text-ink-500">
+                  {university.short_name ? `${university.short_name} · ` : ""}
+                  {university.city} · {university.campus_count} campus
+                  {Number(university.campus_count) === 1 ? "" : "es"}
+                </span>
+              </span>
+              <span className="text-ink-400 transition-colors group-hover:text-teal-700">
+                <Arrow />
+              </span>
+            </Link>
+          ))}
+        </div>
+
+        <Link href="/universities" className="arrow-link mt-5 inline-flex text-sm text-ink-700 hover:text-ink-950 sm:hidden">
+          View all universities
+          <Arrow />
+        </Link>
+      </section>
+
+      {/* 02 — Recently approved hostels: image-led rows, numerals, ember price. */}
+      <section className="border-y border-line bg-surface">
+        <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+          <div className="flex items-end justify-between gap-4">
+            <div className="reveal" data-reveal>
+              <span className="eyebrow">02 — Just verified</span>
+              <h2 className="display mt-3 text-[1.9rem] text-ink-950 sm:text-[2.5rem]">Recently approved hostels</h2>
+            </div>
+            <Link href="/hostels" className="arrow-link shrink-0 whitespace-nowrap text-sm text-ink-700 hover:text-ink-950">
+              All hostels
+              <Arrow />
             </Link>
           </div>
-        ) : (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {hostels.map((hostel, index) => (
-              <Link
-                key={hostel.id}
-                href={`/hostels/${hostel.slug}`}
-                data-reveal
-                className="reveal card-lift group border border-line bg-surface hover:border-teal-600"
-                style={{ "--reveal-delay": `${(index % 3) * 90}ms` } as React.CSSProperties}
-              >
-                <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
-                  {hostel.photo_id ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={`/api/hostels/photo/${hostel.photo_id}`}
-                      alt={`${hostel.name} in ${hostel.area}`}
-                      className="card-lift-photo h-full w-full object-cover"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-ink-400">
-                      Photograph not provided
+
+          {hostels.length === 0 ? (
+            <div className="reveal mt-8 border border-dashed border-line-strong px-5 py-12 text-center" data-reveal>
+              <p className="text-sm font-semibold text-ink-900">No hostels are listed yet</p>
+              <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-ink-600">
+                Hostels appear here after a manager submits a listing and our team verifies it. Managers can start
+                a listing from the manager dashboard.
+              </p>
+              <Link href="/register?role=manager" className={`${ui.btn} mt-5`}>
+                List your hostel
+              </Link>
+            </div>
+          ) : (
+            <div className="mt-7 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+              {hostels.map((hostel, index) => (
+                <Link
+                  key={hostel.id}
+                  href={`/hostels/${hostel.slug}`}
+                  data-reveal
+                  className="reveal group block"
+                  style={{ "--reveal-delay": `${(index % 3) * 90}ms` } as React.CSSProperties}
+                >
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-paper-deep">
+                    {hostel.photo_id ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={`/api/hostels/photo/${hostel.photo_id}`}
+                        alt={`${hostel.name} in ${hostel.area}`}
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-xs text-ink-400">
+                        Photograph not provided
+                      </div>
+                    )}
+                    <span className="absolute left-0 top-0 bg-ink-950/90 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-paper">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+
+                  <div className="mt-3 flex items-start justify-between gap-3 border-t border-line pt-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-[15px] font-semibold tracking-tight text-ink-950 group-hover:text-teal-800">
+                        {hostel.name}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-ink-500">
+                        {hostel.area}, {hostel.city}
+                        {hostel.campus_name ? ` · ${hostel.distance_from_campus_km ?? "—"} km` : ""}
+                      </p>
                     </div>
-                  )}
-                </div>
-                <div className="p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-semibold text-ink-950 group-hover:text-teal-800">{hostel.name}</p>
-                    <span className="shrink-0 rounded-sm bg-teal-50 px-1.5 py-0.5 text-[11px] font-medium text-teal-800">
+                    <span className="shrink-0 text-xs font-semibold uppercase tracking-[0.1em] text-teal-700">
                       Verified
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-ink-600">
-                    {hostel.area}, {hostel.city}
-                    {hostel.campus_name ? ` · ${hostel.distance_from_campus_km ?? "—"} km from ${hostel.campus_name}` : ""}
-                  </p>
-                  <p className="mt-2 text-sm text-ink-900">
+
+                  <p className="mt-2 flex items-baseline gap-1.5">
                     {hostel.starting_price_minor ? (
                       <>
-                        <span className="font-semibold">
+                        <span className="text-base font-semibold text-ink-950">
                           {formatMoneyShort(Number(hostel.starting_price_minor))}
-                        </span>{" "}
-                        <span className="text-xs text-ink-500">per room, per year</span>
+                        </span>
+                        <span className="text-[11px] text-ink-500">per room, per year</span>
                       </>
                     ) : (
                       <span className="text-xs text-ink-500">No rooms currently available</span>
                     )}
                   </p>
-                  {hostel.facilities.length > 0 && (
-                    <p className="mt-2 truncate text-xs text-ink-500">{hostel.facilities.slice(0, 3).join(" · ")}</p>
-                  )}
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
-      {/* Trust and how it works */}
-      <section className="border-t border-line bg-surface">
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-3">
-          <div className="reveal border-t border-line pt-4" data-reveal>
-            <h2 className={ui.h3}>Verified listings</h2>
-            <p className={`${ui.body} mt-2`}>
-              Managers submit their hostel details, photographs, room categories and prices. Our team checks
-              them before a listing becomes publicly visible, and can suspend it if it is inaccurate.
-            </p>
-          </div>
-          <div className="reveal border-t border-line pt-4" data-reveal style={{ "--reveal-delay": "110ms" } as React.CSSProperties}>
-            <h2 className={ui.h3}>Payments you can trace</h2>
-            <p className={`${ui.body} mt-2`}>
-              Payments are processed by Paystack and verified on our server before a booking is confirmed. Each
-              payment has a transaction reference and a receipt you can download.
-            </p>
-          </div>
-          <div className="reveal border-t border-line pt-4" data-reveal style={{ "--reveal-delay": "220ms" } as React.CSSProperties}>
-            <h2 className={ui.h3}>Support that has the record</h2>
-            <p className={`${ui.body} mt-2`}>
-              Open a support case from your dashboard. Staff see the booking or reservation it relates to, so you
-              do not have to repeat details. Disputes can be escalated to an administrator.
-            </p>
+      {/* 03 — The promise, in three numbered columns. */}
+      <section className="bg-ink-950 text-paper">
+        <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+          <span className="eyebrow !text-paper/40">03 — Why students trust the listings</span>
+          <div className="mt-8 grid gap-10 lg:grid-cols-3">
+            {[
+              {
+                title: "Verified listings",
+                body:
+                  "Managers submit their hostel details, photographs, room categories and prices. Our team checks them before a listing becomes publicly visible, and can suspend it if it is inaccurate.",
+              },
+              {
+                title: "Payments you can trace",
+                body:
+                  "Payments are processed by Paystack and verified on our server before a booking is confirmed. Each payment has a transaction reference and a receipt you can download.",
+              },
+              {
+                title: "Support that has the record",
+                body:
+                  "Open a support case from your dashboard. Staff see the booking or reservation it relates to, so you do not have to repeat details. Disputes can be escalated to an administrator.",
+              },
+            ].map((item, index) => (
+              <div
+                key={item.title}
+                className="reveal border-t border-white/20 pt-5"
+                data-reveal
+                style={{ "--reveal-delay": `${index * 110}ms` } as React.CSSProperties}
+              >
+                <span className="numeral block text-[2.2rem] text-teal-700">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h2 className="mt-2 text-base font-semibold tracking-tight text-paper">{item.title}</h2>
+                <p className="mt-2 text-sm leading-relaxed text-paper/60">{item.body}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
     </>
+  );
+}
+
+function Arrow() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M7 17 17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

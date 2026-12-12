@@ -25,20 +25,25 @@ export function Brand({
   short,
   href = "/",
   subtitle,
+  tone = "dark",
 }: {
   name: string;
   short: string;
   href?: string;
   subtitle?: string;
+  /** "light" is for the dark header bar: warm white wordmark on jet black. */
+  tone?: "dark" | "light";
 }) {
+  const ink = tone === "light" ? "text-paper" : "text-ink-950";
+  const quiet = tone === "light" ? "text-paper/55" : "text-ink-500";
   return (
     <Link href={href} className="group flex shrink-0 items-center gap-2.5">
       <BrandMark short={short} />
       {/* The wordmark never wraps into a stack; on a small phone the badge
           carries the identity so the sign-up button still fits. */}
       <span className="hidden whitespace-nowrap leading-tight min-[480px]:block">
-        <span className="block text-sm font-semibold text-ink-950">{name}</span>
-        <span className="hidden text-[11px] text-ink-500 min-[420px]:block">
+        <span className={`block text-sm font-semibold ${ink}`}>{name}</span>
+        <span className={`hidden text-[11px] ${quiet} min-[420px]:block`}>
           {subtitle ?? "Student accommodation, Ghana"}
         </span>
       </span>

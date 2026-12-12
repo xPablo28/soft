@@ -26,6 +26,38 @@ through support rather than offered as a second checkout alongside booking.
 All amounts are stored as **minor units** (pesewas) in `bigint` columns. References follow
 `STU-`/`BK-`/`RSV-`/`TXN-`/`TKT-`/`REF-`/`SET-` sequences.
 
+## Design system — ink and ember
+
+Three families, nothing else:
+
+| Role | Token | Value |
+| --- | --- | --- |
+| Jet black — type, header, footer, hero | `ink-950` … `ink-400` | `#0a0a0b` … `#9a9aa1` |
+| Soft white — paper, surfaces | `paper`, `paper-deep`, `surface` | `#f4f1ec`, `#ebe6de`, `#fbfaf8` |
+| Flame orange — the single accent | `teal-50` … `teal-800` | `#cf4409` is the default |
+
+The greys are warm (a trace of red) so they sit beside the flame instead of
+fighting it. **`teal-*` is the accent's name, not its colour** — the scale keeps
+its old class names because every screen already uses them; its values are now
+flame. Screens never hard-code a hex.
+
+The layout borrows the grammar of an editorial portfolio: a hairline rule and a
+small-caps `eyebrow` over each section, a numbered index (`01`, `02`, …) that
+anchors each row, and an `arrow-link` that marks anything clickable. Headings
+use `--font-display` (a serif) for statements; UI stays in the sans face.
+
+Rules that keep it from becoming decoration:
+
+- **The accent marks state, it does not shout.** Primary buttons are jet black
+  (`ui.btn`); flame is reserved for emphasis, live figures, focus and hover.
+- **A layout class never owns colour.** `.display`, `.numeral` and friends set
+  type only, so a dark section can set `text-paper` and win.
+- **Square corners and hairlines.** Surfaces are outlined, not floating; radii
+  are zero apart from a few pills.
+- **No empty slots.** Where a live embed can fail (the OpenStreetMap campus
+  maps), `components/CampusLocator.tsx` sits underneath with the coordinates and
+  a link out, so the space always carries information.
+
 ## Motion and depth
 
 The interface is deliberately flat, so depth comes from movement rather than

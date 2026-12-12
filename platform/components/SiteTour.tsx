@@ -122,7 +122,7 @@ export function SiteTour({ defaultOpen = false }: { defaultOpen?: boolean }) {
           if (event.target === dialog.current) close();
         }}
         aria-labelledby="tour-title"
-        className="tour-dialog m-auto max-h-[calc(100dvh-1.5rem)] w-[min(46rem,calc(100vw-1.5rem))] overflow-y-auto border border-line bg-surface p-0 text-ink-900 shadow-[0_40px_120px_-50px_rgb(15_27_45/0.75)] backdrop:bg-ink-950/45"
+        className="tour-dialog m-auto max-h-[calc(100dvh-1.5rem)] w-[min(46rem,calc(100vw-1.5rem))] overflow-y-auto border border-line bg-surface p-0 text-ink-900 shadow-[0_40px_120px_-45px_rgb(10_10_11/0.8)] backdrop:bg-ink-950/60"
       >
         <div className="relative">
           {/* Progress rail */}
@@ -149,8 +149,8 @@ export function SiteTour({ defaultOpen = false }: { defaultOpen?: boolean }) {
           </button>
 
           <div className="px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-teal-800">{current.eyebrow}</p>
-            <h2 id="tour-title" className="mt-1.5 text-xl font-semibold tracking-tight text-ink-950 sm:text-2xl">
+            <p className="eyebrow">{current.eyebrow}</p>
+            <h2 id="tour-title" className="display mt-2 text-[1.7rem] text-ink-950 sm:text-[2rem]">
               {current.title}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-600">{current.body}</p>
@@ -182,14 +182,14 @@ export function SiteTour({ defaultOpen = false }: { defaultOpen?: boolean }) {
                   Skip
                 </button>
                 {step > 0 && (
-                  <button type="button" onClick={() => setStep(step - 1)} className="inline-flex h-9 items-center rounded-sm border border-line-strong px-3 text-xs font-medium text-ink-800 hover:border-ink-400">
+                  <button type="button" onClick={() => setStep(step - 1)} className="inline-flex h-9 items-center rounded-none border border-line-strong px-3 text-xs font-medium text-ink-800 hover:border-ink-950">
                     Back
                   </button>
                 )}
-                <a href={current.href} className="inline-flex h-9 items-center rounded-sm border border-line-strong px-3 text-xs font-medium text-teal-800 hover:border-teal-600">
+                <a href={current.href} className="inline-flex h-9 items-center rounded-none border border-ink-950/25 px-3 text-xs font-medium text-ink-900 hover:border-ink-950">
                   {current.action}
                 </a>
-                <button type="button" onClick={advance} className="inline-flex h-9 items-center rounded-sm bg-teal-700 px-4 text-xs font-semibold text-white hover:bg-teal-800">
+                <button type="button" onClick={advance} className="inline-flex h-9 items-center rounded-none bg-ink-950 px-4 text-xs font-semibold text-paper hover:bg-ink-800">
                   {step === STEPS.length - 1 ? "Got it" : "Next"}
                 </button>
               </div>

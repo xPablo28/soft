@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ui } from "@/lib/ui";
 
 export function HomeSearch({ universities }: { universities: { id: string; name: string; city: string }[] }) {
   const router = useRouter();
@@ -16,15 +15,21 @@ export function HomeSearch({ universities }: { universities: { id: string; name:
   }
 
   return (
-    <form onSubmit={submit} className="border border-line-strong bg-paper p-3 sm:p-4">
+    <form
+      onSubmit={submit}
+      className="border border-white/15 bg-white/[0.04] p-3 backdrop-blur-sm sm:p-4"
+    >
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div>
-          <label htmlFor="home-university" className="label">
+          <label
+            htmlFor="home-university"
+            className="mb-1.5 block text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-paper/45"
+          >
             University
           </label>
           <select
             id="home-university"
-            className={ui.input}
+            className="h-10 w-full rounded-none border border-white/20 bg-ink-900 px-3 text-sm text-paper [&>option]:bg-ink-900 focus:border-teal-700 focus:outline-none"
             value={universityId}
             onChange={(event) => setUniversityId(event.target.value)}
           >
@@ -36,8 +41,14 @@ export function HomeSearch({ universities }: { universities: { id: string; name:
             ))}
           </select>
         </div>
-        <button type="submit" className={`${ui.btn} w-full sm:w-auto`}>
+        <button
+          type="submit"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-none bg-teal-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 sm:w-auto"
+        >
           Search hostels
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
       </div>
     </form>

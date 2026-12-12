@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 /**
+ * Campus pages embed OpenStreetMap. A policy without `frame-src` falls back to
+ * `default-src`, which nothing else sets, so the maps render as empty boxes.
+ * This applies in both environments.
+ */
+const MAP_FRAME_SRC = "frame-src https://www.openstreetmap.org";
+
+/**
  * Framing policy.
  *
  * In production the site may only be framed by itself. In development it must
@@ -13,9 +20,9 @@ const FRAME_HEADERS =
   process.env.NODE_ENV === "production"
     ? [
         { key: "X-Frame-Options", value: "DENY" },
-        { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+        { key: "Content-Security-Policy", value: `frame-ancestors 'none'; ${MAP_FRAME_SRC}` },
       ]
-    : [{ key: "Content-Security-Policy", value: "frame-ancestors 'self' https://*.e2b.app" }];
+    : [{ key: "Content-Security-Policy", value: `frame-ancestors 'self' https://*.e2b.app; ${MAP_FRAME_SRC}` }];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,

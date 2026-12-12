@@ -3,6 +3,7 @@ import { query } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
 import { mapEmbedUrl } from "@/lib/hostel-detail";
 import { ui } from "@/lib/ui";
+import { CampusLocator } from "@/components/CampusLocator";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Universities and campuses" };
@@ -103,11 +104,22 @@ export default async function UniversitiesPage() {
                 </div>
 
                 {university.latitude && university.longitude && (
-                  <div className="border border-line">
+                  <div className="relative min-h-52">
+                    {/* The locator is the floor: it stays visible wherever the
+                        live map cannot load (blocked domain, offline, a browser
+                        with third-party frames disabled). */}
+                    <CampusLocator
+                      name={university.name}
+                      address={own[0]?.address ?? null}
+                      latitude={university.latitude}
+                      longitude={university.longitude}
+                      hostelCount={Number(university.hostel_count)}
+                      href={`/hostels?university=${university.id}`}
+                    />
                     <iframe
                       title={`Map of ${university.name}`}
                       src={mapEmbedUrl(university.latitude, university.longitude, 14)}
-                      className="h-52 w-full"
+                      className="absolute inset-0 h-full w-full border border-line"
                       loading="lazy"
                     />
                   </div>

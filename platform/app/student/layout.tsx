@@ -26,6 +26,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
   return (
     <div className="min-h-dvh">
       <header className="border-b border-line bg-surface">
+
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-6">
             <Brand name={brand.name} short={brand.short} />
@@ -49,7 +50,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
         </div>
       </header>
       <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
-        <DashboardNav items={items} />
+        <DashboardNav items={items} tone="dark" />
         <div className="mt-6">{children}</div>
       </div>
     </div>
