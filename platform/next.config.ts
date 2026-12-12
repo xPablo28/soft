@@ -1,5 +1,22 @@
 import type { NextConfig } from "next";
 
+/**
+ * Framing policy.
+ *
+ * In production the site may only be framed by itself. In development it must
+ * also be frameable by the sandbox preview, which serves the dev server inside
+ * an iframe from https://<port>-<id>.e2b.app: `X-Frame-Options` cannot express
+ * "self plus one other origin" and would blank the preview, so development
+ * relies on `frame-ancestors` alone.
+ */
+const FRAME_HEADERS =
+  process.env.NODE_ENV === "production"
+    ? [
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+      ]
+    : [{ key: "Content-Security-Policy", value: "frame-ancestors 'self' https://*.e2b.app" }];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Sandbox previews serve the dev server through a proxied host, so Next.js
@@ -26,10 +43,9 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "geolocation=(), camera=(), microphone=()" },
-        ],
+        ].concat(FRAME_HEADERS),
       },
     ];
   },

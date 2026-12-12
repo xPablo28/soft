@@ -32,11 +32,13 @@ export function Brand({
   subtitle?: string;
 }) {
   return (
-    <Link href={href} className="group flex items-center gap-2.5">
+    <Link href={href} className="group flex shrink-0 items-center gap-2.5">
       <BrandMark short={short} />
-      <span className="leading-tight">
+      {/* The wordmark never wraps into a stack; on a small phone the badge
+          carries the identity so the sign-up button still fits. */}
+      <span className="hidden whitespace-nowrap leading-tight min-[480px]:block">
         <span className="block text-sm font-semibold text-ink-950">{name}</span>
-        <span className="hidden text-[11px] text-ink-500 sm:block">
+        <span className="hidden text-[11px] text-ink-500 min-[420px]:block">
           {subtitle ?? "Student accommodation, Ghana"}
         </span>
       </span>
