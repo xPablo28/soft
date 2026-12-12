@@ -216,6 +216,11 @@ async function main() {
       check_in_information: "Check in at the caretaker's office between 8am and 6pm.",
     });
     const photo = hostel.json?.hostel_id ? await uploadPhoto(manager, hostel.json.hostel_id) : null;
+    const photoId = photo?.json?.photo_id ?? null;
+    const photoPreview = photoId ? await manager.get(`/api/hostels/photo/${photoId}`) : null;
+    const anonymousDraftPhoto = photoId
+      ? await new Client("anonymous-photo").get(`/api/hostels/photo/${photoId}`)
+      : null;
     const rooms = hostel.json?.hostel_id
       ? await manager.post(`/api/hostels/${hostel.json.hostel_id}/rooms`, {
           name: "Single room",
@@ -233,10 +238,13 @@ async function main() {
     state.manager.id = (await manager.get("/api/auth/session")).json?.user?.id ?? null;
     state.hostels.primary = hostel.json?.hostel_id ?? null;
     state.hostels.category = rooms?.json?.category_id ?? null;
+    state.hostels.photo = photoId;
     record(
       "4. Manager creates a hostel, uploads a photograph, adds rooms and submits it",
-      response.status === 200 && hostel.status === 200 && photo?.status === 200 && rooms?.status === 200 && submit?.status === 200,
-      `hostel ${hostel.status}, photo ${photo?.status}, rooms ${rooms?.status}, submit ${submit?.status}`,
+      response.status === 200 && hostel.status === 200 && photo?.status === 200 &&
+        photoPreview?.status === 200 && photoPreview.headers.get("content-type") === "image/png" &&
+        anonymousDraftPhoto?.status === 404 && rooms?.status === 200 && submit?.status === 200,
+      `hostel ${hostel.status}, upload ${photo?.status}, manager preview ${photoPreview?.status}, anonymous draft ${anonymousDraftPhoto?.status}, rooms ${rooms?.status}, submit ${submit?.status}`,
     );
   }
 
@@ -260,12 +268,19 @@ async function main() {
       record("5. Administrator approves the hostel listing", false, "Set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD to let the suite run as an administrator.");
     }
     if (admin.cookie && state.hostels.primary) {
+      const staffPhoto = state.hostels.photo
+        ? await admin.get(`/api/hostels/photo/${state.hostels.photo}`)
+        : null;
       const approve = await admin.post(`/api/admin/hostels/${state.hostels.primary}`, { action: "approve", note: "Checked photographs and prices." });
       const publicPage = await new Client("public").get(`/hostels`);
+      const publicPhoto = state.hostels.photo
+        ? await new Client("public-photo").get(`/api/hostels/photo/${state.hostels.photo}`)
+        : null;
       record(
         "5. Administrator approves the hostel listing",
-        approve.status === 200 && publicPage.status === 200,
-        `approve ${approve.status}`,
+        staffPhoto?.status === 200 && approve.status === 200 && publicPage.status === 200 &&
+          publicPhoto?.status === 200 && publicPhoto.headers.get("content-type") === "image/png",
+        `staff preview ${staffPhoto?.status}, approve ${approve.status}, public photo ${publicPhoto?.status}`,
       );
     }
     state.admin.client = admin.cookie ? admin : null;
