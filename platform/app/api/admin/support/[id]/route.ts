@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentUser, isStaff } from "@/lib/auth";
 import { query, queryOne, transaction } from "@/lib/db";
+import { screenContactDetails } from "@/lib/contact-guard";
 import { auditTicket } from "@/lib/support";
 import { notify } from "@/lib/notifications";
 
@@ -36,6 +37,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     const message = String(body.message ?? "").trim();
     if (message.length < 2) return NextResponse.json({ error: "Write a reply." }, { status: 400 });
     if (message.length > 2000) return NextResponse.json({ error: "Keep replies under 2000 characters." }, { status: 400 });
+    const contact = screenContactDetails(message);
+    if (contact) return NextResponse.json({ error: contact.error, code: "contact_details" }, { status: 422 });
 
     await transaction(async (tx) => {
       await tx.query(

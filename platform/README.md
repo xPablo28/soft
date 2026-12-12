@@ -43,6 +43,44 @@ Two rules keep this safe:
 - **Tilt is pointer-only.** It is gated on `(hover: hover) and (pointer: fine)`,
   so touch screens never get a card stuck mid-rotation.
 
+"How booking a room works" is a walkthrough, not a section of the page.
+`components/SiteTour.tsx` is a native `<dialog>`, so focus trapping, Escape and
+the backdrop are the browser's job. It opens once per browser on a first visit,
+remembers that it was seen in `localStorage`, and stays reachable from the strip
+under the hero. With JavaScript off, a short summary is shown in its place.
+
+## Support line and live chat
+
+The support line is **059 250 2876** (`+233 592 502 876` from outside Ghana). It
+is product configuration, not a database setting, and it lives in one place:
+`lib/support-line.ts`. `tel:` links in the header, footer, support centre and
+chat widget all dial it directly.
+
+Visitors can talk to the team without an account. `components/SupportChat.tsx`
+is a floating panel on every public page: the browser gets an httpOnly
+`hg_chat` cookie, messages are stored in `chat_sessions` / `chat_messages`, and
+the widget polls every five seconds so staff replies appear in place. When the
+desk is closed, the panel leads with the support line instead.
+
+Staff answer from `/admin/chat`, which lists every conversation with unread
+counts and a reply box.
+
+### Contact details are refused, not hidden
+
+`lib/contact-guard.ts` screens text before it is stored, in both directions —
+visitor to staff and staff to visitor. Phone numbers (spaced, dashed, dotted,
+`+233`/`+234` form, or written out as words), email addresses, `(at)/(dot)`
+obfuscation and chat handles are all rejected with a 422 `contact_details`
+error, and the composer keeps the text so nothing is lost.
+
+The guard is deliberately narrow about digit runs: platform references such as
+`BK-2026-000033` and `RSV-2026-000012` are stripped first, and bare digits only
+count as a phone number when they match a dialable prefix. Prices, dates, room
+counts and percentages pass.
+
+It runs in the API routes — chat, support tickets, message threads, reviews and
+staff case replies — so no client can bypass it.
+
 ## Running it locally
 
 ```bash

@@ -546,6 +546,34 @@ create table if not exists notifications (
 create index if not exists notifications_user_idx on notifications (user_id, created_at desc);
 create index if not exists notifications_unread_idx on notifications (user_id) where read_at is null;
 
+-- ---------------------------------------------------------------------------
+-- Live chat with the support desk
+-- A visitor can talk to the support line without an account. Each browser gets
+-- one opaque session; staff see the session as a single conversation. Messages
+-- are screened for contact details before they are stored, exactly like the
+-- signed-in message threads.
+-- ---------------------------------------------------------------------------
+create table if not exists chat_sessions (
+  id uuid primary key default gen_random_uuid(),
+  session_key text not null unique,
+  visitor_name text,
+  status text not null default 'open' check (status in ('open','closed')),
+  created_at timestamptz not null default now(),
+  last_message_at timestamptz not null default now()
+);
+create index if not exists chat_sessions_recent_idx on chat_sessions (last_message_at desc);
+
+create table if not exists chat_messages (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid not null references chat_sessions(id) on delete cascade,
+  sender text not null check (sender in ('visitor','staff')),
+  author_id uuid references users(id) on delete set null,
+  author_name text,
+  body text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists chat_messages_session_idx on chat_messages (session_id, created_at);
+
 create table if not exists message_threads (
   id uuid primary key default gen_random_uuid(),
   subject text not null,

@@ -4,6 +4,7 @@ import { formatMoneyShort } from "@/lib/money";
 import { ui } from "@/lib/ui";
 import { HomeSearch } from "@/components/HomeSearch";
 import { HeroScene } from "@/components/HeroScene";
+import { SiteTour } from "@/components/SiteTour";
 
 export const dynamic = "force-dynamic";
 
@@ -132,51 +133,25 @@ export default async function HomePage() {
         </p>
       </section>
 
-      {/* How booking works */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-        <h2 className={`${ui.h2} reveal`} data-reveal>
-          How booking a room works
-        </h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <article className={`${ui.card} reveal card-lift`} data-reveal style={{ "--reveal-delay": "0ms" } as React.CSSProperties}>
-            <p className={ui.label}>Step 1</p>
-            <span aria-hidden="true" className="rule-grow mt-2 block h-px w-full bg-teal-600/50" />
-            <h3 className="mt-3 text-lg font-semibold text-ink-950">Find a hostel near your campus</h3>
-            <p className={`${ui.body} mt-2`}>
-              Search by university or browse the directory. Every listing is submitted by its manager and
-              checked by our team before it appears here.
-            </p>
-          </article>
-          <article className={`${ui.card} reveal card-lift`} data-reveal style={{ "--reveal-delay": "110ms" } as React.CSSProperties}>
-            <p className={ui.label}>Step 2</p>
-            <span aria-hidden="true" className="rule-grow mt-2 block h-px w-full bg-teal-600/50" />
-            <h3 className="mt-3 text-lg font-semibold text-ink-950">Choose a room and your dates</h3>
-            <p className={`${ui.body} mt-2`}>
-              Each hostel publishes its room categories with the price, how many people a room takes and how
-              many rooms are free right now.
-            </p>
-          </article>
-          <article className={`${ui.card} reveal card-lift`} data-reveal style={{ "--reveal-delay": "220ms" } as React.CSSProperties}>
-            <p className={ui.label}>Step 3</p>
-            <span aria-hidden="true" className="rule-grow mt-2 block h-px w-full bg-teal-600/50" />
-            <h3 className="mt-3 text-lg font-semibold text-ink-950">Pay and get your room confirmed</h3>
-            <p className={`${ui.body} mt-2`}>
-              The room is held for 20 minutes while your payment is verified. You get a booking reference and a
-              receipt, and the hostel manager is told the moment it clears.
-            </p>
-          </article>
-        </div>
-        <div className="reveal mt-5 flex flex-wrap items-center gap-3" data-reveal style={{ "--reveal-delay": "320ms" } as React.CSSProperties}>
-          <Link href={`/hostels`} className={`${ui.btn} sheen`}>
-            Browse hostels
-          </Link>
-          <p className={ui.meta}>
-            Arriving before your admission decision?{" "}
-            <Link href="/reserve" className="text-teal-700 underline underline-offset-2">
-              Read about reserving early
-            </Link>
-            .
+      {/* The walkthrough is a popup, not a section of its own: it opens itself
+          on a first visit and stays reachable from here afterwards. */}
+      <section className="border-b border-line bg-surface">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+          <p className="text-sm text-ink-700">
+            First time here? Take the three-step walkthrough of how booking a room works.
           </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <SiteTour defaultOpen />
+            <noscript>
+              <span className="text-xs text-ink-600">
+                Find a hostel, choose a room and your dates, then pay — the room is held for 20 minutes while
+                payment is verified.
+              </span>
+            </noscript>
+            <Link href="/hostels" className={`${ui.btnSmall} sheen`}>
+              Browse hostels
+            </Link>
+          </div>
         </div>
       </section>
 

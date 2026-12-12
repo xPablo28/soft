@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { queryOne, query } from "@/lib/db";
+import { screenContactDetails } from "@/lib/contact-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,6 +53,9 @@ export async function POST(request: Request) {
   if (comment.length < 20) {
     return NextResponse.json({ error: "Write at least a sentence about your stay." }, { status: 400 });
   }
+
+  const contact = screenContactDetails(comment);
+  if (contact) return NextResponse.json({ error: contact.error, code: "contact_details" }, { status: 422 });
 
   await query(
     `insert into reviews (hostel_id, booking_id, student_id, overall_rating, cleanliness_rating,

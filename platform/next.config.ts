@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/*": ["./supabase/migrations/0001_init.sql"],
   },
+  async redirects() {
+    return [
+      // The staff sign-in form lives in the public layout. It used to sit under
+      // /admin, where the console layout bounced signed-out visitors back to the
+      // same address forever. Redirect at the edge, before any layout runs.
+      { source: "/admin/login", destination: "/admin-login", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

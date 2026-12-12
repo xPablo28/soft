@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SUPPORT_LINE } from "@/lib/support-line";
 import { Brand } from "./Brand";
 import { getBrand } from "@/lib/settings";
 import { currentUser, dashboardPath } from "@/lib/auth";
@@ -57,10 +58,20 @@ export async function SiteHeader() {
             </>
           ) : (
             <>
-              <Link href="/login" className="rounded-sm px-3 py-2 text-sm font-medium text-ink-800 hover:bg-paper">
+              <a
+                href={SUPPORT_LINE.tel}
+                className="hidden items-center gap-1.5 rounded-sm px-2 py-2 text-sm font-medium text-teal-800 hover:bg-paper md:inline-flex"
+                title={SUPPORT_LINE.hours}
+              >
+                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                  <path d="M4 5c0-.6.4-1 1-1h3l1.5 4-2 1.5a12 12 0 005 5L14 12.5 18 14v3a1 1 0 01-1 1A14 14 0 014 5z" strokeLinejoin="round" />
+                </svg>
+                <span className="hidden lg:inline">Support</span> {SUPPORT_LINE.display}
+              </a>
+              <Link href="/login" className="whitespace-nowrap rounded-sm px-3 py-2 text-sm font-medium text-ink-800 hover:bg-paper">
                 Sign in
               </Link>
-              <Link href="/register" className="inline-flex h-9 items-center rounded-sm bg-teal-700 px-3.5 text-sm font-semibold text-white hover:bg-teal-800">
+              <Link href="/register" className="inline-flex h-9 items-center whitespace-nowrap rounded-sm bg-teal-700 px-3.5 text-sm font-semibold text-white hover:bg-teal-800">
                 Create account
               </Link>
             </>

@@ -35,7 +35,7 @@ export default async function LoginPage({
       </div>
       <p className="mt-4 text-center text-xs text-ink-500">
         Staff:{" "}
-        <Link href="/admin/login" className="underline underline-offset-2 hover:text-teal-700">
+        <Link href="/admin-login" className="underline underline-offset-2 hover:text-teal-700">
           administrator and support sign-in
         </Link>
       </p>

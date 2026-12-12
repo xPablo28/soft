@@ -10,7 +10,7 @@ export function LogoutButton({ staff = false, className }: { staff?: boolean; cl
   async function signOut() {
     setPending(true);
     await fetch(`/api/auth/logout${staff ? "?staff=1" : ""}`, { method: "POST" });
-    router.replace(staff ? "/admin/login" : "/");
+    router.replace(staff ? "/admin-login" : "/");
     router.refresh();
   }
 

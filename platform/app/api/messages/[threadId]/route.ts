@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { canAccessThread, reply } from "@/lib/messages";
+import { screenContactDetails } from "@/lib/contact-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,6 +25,9 @@ export async function POST(request: Request, context: { params: Promise<{ thread
   }
   const messageBody = String(body.body ?? "").trim();
   if (messageBody.length < 2) return NextResponse.json({ error: "Write a message." }, { status: 400 });
+
+  const contact = screenContactDetails(messageBody);
+  if (contact) return NextResponse.json({ error: contact.error, code: "contact_details" }, { status: 422 });
 
   await reply(thread.id, user.id, user.role, messageBody);
   return NextResponse.json({ ok: true });

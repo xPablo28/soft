@@ -681,6 +681,61 @@ async function main() {
     );
   }
 
+  // --- Support chat and contact-detail blocking -------------------------------
+  // Visitors chat from the widget without an account; the server refuses any
+  // message that would move the conversation onto a phone line or an inbox.
+  {
+    const visitor = new Client("visitor");
+    const open = await visitor.get("/api/chat");
+    record(
+      "25. A visitor can open a support chat without an account",
+      open.status === 200 && Array.isArray(open.json?.messages) && open.json.messages.length === 1,
+      `status ${open.status}, ${open.json?.messages?.length ?? 0} greeting`,
+    );
+
+    const contacts = await Promise.all([
+      visitor.post("/api/chat", { body: "Call me on 0592502876 about the Adom room" }),
+      visitor.post("/api/chat", { body: "my email is ama@example.com" }),
+      visitor.post("/api/chat", { body: "reach me at ama (at) gmail (dot) com" }),
+      visitor.post("/api/chat", { body: "whatsapp +233 24 551 0192 please" }),
+    ]);
+    record(
+      "26. Phone numbers and emails are blocked in chat",
+      contacts.every((result) => result.status === 422 && result.json?.code === "contact_details"),
+      contacts.map((result) => result.status).join("/"),
+    );
+
+    const clean = await visitor.post("/api/chat", {
+      body: "Hello, is the single room at Adom Hostel still free in January?",
+    });
+    record(
+      "27. A clean chat message is stored and returned to the visitor",
+      clean.status === 200 && (clean.json?.messages ?? []).some((message) => message.body.includes("Adom Hostel")),
+      `status ${clean.status}, ${clean.json?.messages?.length ?? 0} messages`,
+    );
+
+    const student = new Client("student");
+    await login(student, state.student.email);
+    const ticket = await student.post("/api/support", {
+      category: "booking",
+      subject: "Receipt missing",
+      description: "I paid this morning and the receipt has not appeared yet. Please call 059 250 2876.",
+    });
+    const thread = await student.post("/api/messages", {
+      subject: "Room availability",
+      body: "Hi, is the two-in-a-room still available for next session?",
+    });
+    const reply = thread.json?.thread_id
+      ? await student.post(`/api/messages/${thread.json.thread_id}`, { body: "You can email me at ama@example.com" })
+      : { status: 0, json: {} };
+    record(
+      "28. Support tickets and message replies refuse contact details too",
+      ticket.status === 422 && ticket.json?.code === "contact_details" &&
+        reply.status === 422 && reply.json?.code === "contact_details",
+      `ticket ${ticket.status}, reply ${reply.status}`,
+    );
+  }
+
   await database.end();
 
   const passed = results.filter((result) => result.ok).length;

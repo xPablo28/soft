@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui";
 import { SupportForm } from "@/components/SupportForm";
 import { getBrand } from "@/lib/settings";
 import { ui } from "@/lib/ui";
+import { SUPPORT_LINE } from "@/lib/support-line";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Support centre" };
@@ -34,8 +35,25 @@ export default async function SupportCentrePage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <SupportForm bookings={bookings} reservations={reservations} signedIn={Boolean(user)} />
         <aside className="space-y-4 text-sm">
+          <div className="border border-teal-600/40 bg-teal-50/40 p-4">
+            <h2 className={ui.h3}>Call the support line</h2>
+            <a
+              href={SUPPORT_LINE.tel}
+              className="mt-1 inline-flex items-center gap-2 text-lg font-semibold tracking-tight text-teal-800 hover:text-teal-700"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                <path d="M4 5c0-.6.4-1 1-1h3l1.5 4-2 1.5a12 12 0 005 5L14 12.5 18 14v3a1 1 0 01-1 1A14 14 0 014 5z" strokeLinejoin="round" />
+              </svg>
+              {SUPPORT_LINE.display}
+            </a>
+            <p className="mt-1 text-xs text-ink-600">{SUPPORT_LINE.hours}</p>
+            <p className="mt-2 text-xs leading-relaxed text-ink-500">
+              Or use the chat button at the bottom of any page. Phone numbers and emails cannot be posted in
+              tickets or messages — keep the conversation on the platform.
+            </p>
+          </div>
           <div className="border border-line bg-surface p-4">
-            <h2 className={ui.h3}>Contact</h2>
+            <h2 className={ui.h3}>Email</h2>
             <p className={`${ui.body} mt-1`}>{brand.support_email}</p>
             <p className="mt-2 text-xs leading-relaxed text-ink-500">
               Signed-in students see case updates in their dashboard. Keep your transaction reference ready.

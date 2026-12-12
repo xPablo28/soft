@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getBrand } from "@/lib/settings";
+import { SUPPORT_LINE } from "@/lib/chat";
 
 const LEGAL = [
   { href: "/legal/terms", label: "Terms and Conditions" },
@@ -23,6 +24,13 @@ export async function SiteFooter() {
               verified by the platform before they appear in search.
             </p>
             <p className="mt-3 text-xs text-ink-500">{brand.support_email}</p>
+            <p className="mt-1 text-xs text-ink-600">
+              Support line{" "}
+              <a href={`tel:${SUPPORT_LINE.phone}`} className="font-semibold text-ink-900 hover:text-teal-700">
+                {SUPPORT_LINE.phone.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")}
+              </a>
+              <span className="mt-0.5 block text-[11px] text-ink-500">{SUPPORT_LINE.hours}</span>
+            </p>
           </div>
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">Students</p>
@@ -31,6 +39,11 @@ export async function SiteFooter() {
               <li><Link href="/reserve" className="hover:text-teal-700">Reserving before admission</Link></li>
               <li><Link href="/register?role=student" className="hover:text-teal-700">Create an account</Link></li>
               <li><Link href="/support" className="hover:text-teal-700">Support centre</Link></li>
+              <li>
+                <a href={`tel:${SUPPORT_LINE.phone}`} className="hover:text-teal-700">
+                  Call the support line
+                </a>
+              </li>
             </ul>
           </div>
           <div>
@@ -39,7 +52,7 @@ export async function SiteFooter() {
               <li><Link href="/register?role=manager" className="hover:text-teal-700">List your hostel</Link></li>
               <li><Link href="/manager" className="hover:text-teal-700">Manager dashboard</Link></li>
               <li><Link href="/ambassador" className="hover:text-teal-700">Campus ambassadors</Link></li>
-              <li><Link href="/admin/login" className="hover:text-teal-700">Administrator sign-in</Link></li>
+              <li><Link href="/admin-login" className="hover:text-teal-700">Administrator sign-in</Link></li>
             </ul>
           </div>
           <div>

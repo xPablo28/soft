@@ -18,6 +18,7 @@ const ADMIN_NAV = [
   { href: "/admin/settlements", label: "Settlements" },
   { href: "/admin/ambassadors", label: "Ambassadors" },
   { href: "/admin/support", label: "Support" },
+  { href: "/admin/chat", label: "Live chat" },
   { href: "/admin/audit", label: "Audit log" },
   { href: "/admin/maintenance", label: "Maintenance" },
   { href: "/admin/settings", label: "Settings" },
@@ -31,6 +32,7 @@ const SUPPORT_NAV = [
   { href: "/admin/reservations", label: "Reservations" },
   { href: "/admin/bookings", label: "Bookings" },
   { href: "/admin/support", label: "Support" },
+  { href: "/admin/chat", label: "Live chat" },
 ];
 
 export async function AdminShell({ children }: { children: React.ReactNode }) {

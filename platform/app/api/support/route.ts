@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { createTicket } from "@/lib/support";
+import { screenContactDetails } from "@/lib/contact-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,6 +28,9 @@ export async function POST(request: Request) {
   if (description.length < 20) {
     return NextResponse.json({ error: "Describe the problem in at least a sentence." }, { status: 400 });
   }
+
+  const contact = screenContactDetails(`${subject}\n${description}`);
+  if (contact) return NextResponse.json({ error: contact.error, code: "contact_details" }, { status: 422 });
 
   const result = await createTicket({
     userId: user.id,
