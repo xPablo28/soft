@@ -37,13 +37,13 @@ export default async function NotificationsPage() {
         ) : (
           <ul className="divide-y divide-line border border-line bg-surface">
             {items.map((item) => (
-              <li key={item.id} className={`p-4 ${item.read_at ? "" : "bg-teal-50/30"}`}>
+              <li key={item.id} className={`p-4 ${item.read_at ? "" : "bg-flame-50/30"}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-sm font-semibold text-ink-950">{item.title}</p>
                     {item.body && <p className="mt-0.5 text-sm leading-relaxed text-ink-600">{item.body}</p>}
                     {item.link && (
-                      <Link href={item.link} className="mt-1 inline-block text-xs font-medium text-teal-700 hover:underline">
+                      <Link href={item.link} className="mt-1 inline-block text-xs font-medium text-flame-700 hover:underline">
                         Open
                       </Link>
                     )}

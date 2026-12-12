@@ -161,7 +161,7 @@ export function RoomManager({
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-ink-950">Add a room category</h2>
           {categories.length > 0 && (
-            <button type="button" onClick={() => setShowNew((value) => !value)} className="text-xs text-teal-700 underline underline-offset-2">
+            <button type="button" onClick={() => setShowNew((value) => !value)} className="text-xs text-flame-700 underline underline-offset-2">
               {showNew ? "Hide" : "Show form"}
             </button>
           )}

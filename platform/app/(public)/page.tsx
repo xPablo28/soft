@@ -5,6 +5,7 @@ import { ui } from "@/lib/ui";
 import { HomeSearch } from "@/components/HomeSearch";
 import { HeroScene } from "@/components/HeroScene";
 import { SiteTour } from "@/components/SiteTour";
+import { Overture } from "@/components/Overture";
 
 export const dynamic = "force-dynamic";
 
@@ -54,12 +55,14 @@ export default async function HomePage() {
 
   return (
     <>
+      <Overture />
+
       {/* Hero: the dark anchor of the page. Search is the primary action. */}
       <section className="relative overflow-hidden border-b border-ink-950 bg-ink-950 text-paper">
         <div aria-hidden="true" className="blueprint" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-40 top-1/3 h-[520px] w-[520px] rounded-full bg-teal-700/12 blur-[120px]"
+          className="pointer-events-none absolute -left-40 top-1/3 h-[520px] w-[520px] rounded-full bg-flame-700/12 blur-[120px]"
         />
         <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] lg:gap-10">
           <div className="max-w-2xl">
@@ -70,7 +73,7 @@ export default async function HomePage() {
             >
               Find a hostel
               <br />
-              near your campus<span className="text-teal-700">.</span>
+              near your campus<span className="text-flame-700">.</span>
             </h1>
             <p
               className="intro mt-5 max-w-lg text-[15px] leading-relaxed text-paper/65"
@@ -89,7 +92,7 @@ export default async function HomePage() {
               style={{ "--intro-delay": "280ms" } as React.CSSProperties}
             >
               Still waiting on an admission decision?{" "}
-              <Link href="/reserve" className="text-teal-100 underline decoration-teal-700/60 underline-offset-4 hover:text-teal-600">
+              <Link href="/reserve" className="text-flame-100 underline decoration-flame-700/60 underline-offset-4 hover:text-flame-600">
                 See how holding a room early works
               </Link>
               .
@@ -108,15 +111,16 @@ export default async function HomePage() {
               </div>
               <div className="border-l border-white/15 pl-4">
                 <dt className="text-[0.65rem] font-medium uppercase tracking-[0.14em] text-paper/40">Rooms free now</dt>
-                <dd className="mt-1.5 text-2xl font-semibold tracking-tight text-teal-600">
+                <dd className="mt-1.5 text-2xl font-semibold tracking-tight text-flame-600">
                   {Number(roomCount[0]?.count ?? 0)}
                 </dd>
               </div>
             </dl>
           </div>
 
-          <div className="intro" style={{ "--intro-delay": "180ms" } as React.CSSProperties}>
-            <HeroScene
+          <div data-parallax className="will-change-transform">
+            <div className="intro" style={{ "--intro-delay": "180ms" } as React.CSSProperties}>
+              <HeroScene
               rooms={Number(roomCount[0]?.count ?? 0)}
               photos={hostels
                 .filter((hostel): hostel is FeaturedHostel & { photo_id: string } => Boolean(hostel.photo_id))
@@ -131,7 +135,8 @@ export default async function HomePage() {
                     ? formatMoneyShort(Number(hostel.starting_price_minor))
                     : null,
                 }))}
-            />
+              />
+            </div>
           </div>
         </div>
         <p className="relative mx-auto w-full max-w-6xl px-4 pb-9 text-[11px] tracking-wide text-paper/30 sm:px-6">
@@ -146,14 +151,14 @@ export default async function HomePage() {
             First time here? Take the three-step walkthrough of how booking a room works.
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <SiteTour defaultOpen />
+            <SiteTour />
             <noscript>
               <span className="text-xs text-ink-600">
                 Find a hostel, choose a room and your dates, then pay — the room is held for 20 minutes while
                 payment is verified.
               </span>
             </noscript>
-            <Link href="/hostels" className="arrow-link text-sm font-medium text-ink-950 hover:text-teal-700">
+            <Link href="/hostels" className="arrow-link text-sm font-medium text-ink-950 hover:text-flame-700">
               Browse hostels
               <Arrow />
             </Link>
@@ -196,7 +201,7 @@ export default async function HomePage() {
                   {Number(university.campus_count) === 1 ? "" : "es"}
                 </span>
               </span>
-              <span className="text-ink-400 transition-colors group-hover:text-teal-700">
+              <span className="text-ink-400 transition-colors group-hover:text-flame-700">
                 <Arrow />
               </span>
             </Link>
@@ -265,7 +270,7 @@ export default async function HomePage() {
 
                   <div className="mt-3 flex items-start justify-between gap-3 border-t border-line pt-3">
                     <div className="min-w-0">
-                      <p className="truncate text-[15px] font-semibold tracking-tight text-ink-950 group-hover:text-teal-800">
+                      <p className="truncate text-[15px] font-semibold tracking-tight text-ink-950 group-hover:text-flame-800">
                         {hostel.name}
                       </p>
                       <p className="mt-0.5 truncate text-xs text-ink-500">
@@ -273,7 +278,7 @@ export default async function HomePage() {
                         {hostel.campus_name ? ` · ${hostel.distance_from_campus_km ?? "—"} km` : ""}
                       </p>
                     </div>
-                    <span className="shrink-0 text-xs font-semibold uppercase tracking-[0.1em] text-teal-700">
+                    <span className="shrink-0 text-xs font-semibold uppercase tracking-[0.1em] text-flame-700">
                       Verified
                     </span>
                   </div>
@@ -294,6 +299,70 @@ export default async function HomePage() {
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* The story. A tall section pins a single stage while three steps take
+          turns in it, so scrolling reads as a guided walk rather than a wall
+          of copy. Every number here is the platform's own behaviour. */}
+      <section data-story data-story-steps="3" className="story">
+        <div className="story-sticky">
+          <div aria-hidden="true" className="blueprint" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-flame-700/10 blur-[130px]"
+          />
+
+          {[
+            {
+              n: 1,
+              title: "You see the room",
+              body: "Photographs, the price in cedis, what is free right now, and how far the gate is from your campus. Not a brochure — the listing the manager submitted.",
+              meta: ["Real photographs", "Live availability", "Price per year"],
+            },
+            {
+              n: 2,
+              title: "You take it",
+              body: "One button holds the room for twenty minutes while the payment clears. Nobody else can book it in that window, and you are told the moment it does.",
+              meta: ["20-minute hold", "Paystack verified", "Receipt in your dashboard"],
+            },
+            {
+              n: 3,
+              title: "You move in",
+              body: "The manager is told the booking cleared. Your reference and receipt sit in your dashboard, and the support line answers if anything goes wrong.",
+              meta: ["Booking reference", "Manager notified", "059 250 2876"],
+            },
+          ].map((step) => (
+            <article
+              key={step.n}
+              className="story-step"
+              data-story-step={step.n}
+              data-active={step.n === 1}
+            >
+              <div className="mx-auto grid w-full max-w-5xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-14">
+                <div className="story-numeral text-center lg:text-left">
+                  {String(step.n).padStart(2, "0")}
+                </div>
+                <div>
+                  <span className="eyebrow !text-paper/40">Step {step.n} of 3</span>
+                  <h2 className="display mt-4 text-[2.2rem] text-paper sm:text-[3.1rem]">{step.title}</h2>
+                  <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-paper/60">{step.body}</p>
+                  <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/15 pt-5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-paper/45">
+                    {step.meta.map((item) => (
+                      <li key={item} className="flex items-center gap-2">
+                        <span aria-hidden="true" className="h-1 w-1 rounded-full bg-flame-700" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </article>
+          ))}
+
+          <div className="story-rail" aria-hidden="true">
+            <div className="story-rail-fill" />
+          </div>
         </div>
       </section>
 
@@ -325,7 +394,7 @@ export default async function HomePage() {
                 data-reveal
                 style={{ "--reveal-delay": `${index * 110}ms` } as React.CSSProperties}
               >
-                <span className="numeral block text-[2.2rem] text-teal-700">
+                <span className="numeral block text-[2.2rem] text-flame-700">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <h2 className="mt-2 text-base font-semibold tracking-tight text-paper">{item.title}</h2>

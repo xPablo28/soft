@@ -41,10 +41,10 @@ export default async function ReserveLandingPage({
         {RESERVATION_PACKAGES.map((pkg) => (
           <article
             key={pkg.code}
-            className={`relative border p-5 ${pkg.recommended ? "border-teal-600 bg-teal-50/40" : "border-line bg-surface"}`}
+            className={`relative border p-5 ${pkg.recommended ? "border-flame-600 bg-flame-50/40" : "border-line bg-surface"}`}
           >
             {pkg.recommended && (
-              <span className="absolute -top-2.5 left-4 rounded-sm bg-teal-700 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+              <span className="absolute -top-2.5 left-4 rounded-sm bg-flame-700 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
                 Best value
               </span>
             )}
@@ -80,7 +80,7 @@ export default async function ReserveLandingPage({
             </Link>
             <p className={ui.meta}>
               or email{" "}
-              <a href={`mailto:${brand.support_email}`} className="text-teal-700 underline underline-offset-2">
+              <a href={`mailto:${brand.support_email}`} className="text-flame-700 underline underline-offset-2">
                 {brand.support_email}
               </a>
             </p>
@@ -98,7 +98,7 @@ export default async function ReserveLandingPage({
             <Link
               key={item.id}
               href={`/hostels?university=${item.id}`}
-              className="flex items-center justify-between gap-3 border border-line bg-surface p-4 hover:border-teal-600"
+              className="flex items-center justify-between gap-3 border border-line bg-surface p-4 hover:border-flame-600"
             >
               <div>
                 <p className="text-sm font-semibold text-ink-950">{item.name}</p>
@@ -106,7 +106,7 @@ export default async function ReserveLandingPage({
                   {item.city} · {item.hostel_count} hostel{Number(item.hostel_count) === 1 ? "" : "s"}
                 </p>
               </div>
-              <span className="text-sm font-medium text-teal-700">View hostels →</span>
+              <span className="text-sm font-medium text-flame-700">View hostels →</span>
             </Link>
           ))}
         </div>
@@ -149,7 +149,7 @@ export default async function ReserveLandingPage({
             <li>
               Fees are non-refundable after the hostel confirms, except where the platform or hostel fails to provide
               the room, a duplicate payment occurs, or a transaction is fraudulent.{" "}
-              <Link href="/legal/reservation-policy" className="text-teal-700 underline underline-offset-2">
+              <Link href="/legal/reservation-policy" className="text-flame-700 underline underline-offset-2">
                 Read the full policy
               </Link>
               .

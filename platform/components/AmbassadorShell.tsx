@@ -24,7 +24,7 @@ export async function AmbassadorShell({ children }: { children: React.ReactNode 
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <Brand name={brand.name} short={brand.short} />
-            <span className="rounded-sm border border-teal-600/30 bg-teal-50 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-teal-800">
+            <span className="rounded-sm border border-flame-600/30 bg-flame-50 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-flame-800">
               Ambassador
             </span>
           </div>

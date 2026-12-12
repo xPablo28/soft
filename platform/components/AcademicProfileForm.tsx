@@ -96,10 +96,10 @@ export function AcademicProfileForm({
             <label
               key={option}
               className={`flex cursor-pointer items-center gap-2 border px-3 py-2 text-sm ${
-                stage === option ? "border-teal-600 bg-teal-50/50" : "border-line"
+                stage === option ? "border-flame-600 bg-flame-50/50" : "border-line"
               }`}
             >
-              <input type="radio" name="stage" checked={stage === option} onChange={() => setStage(option)} className="accent-teal-700" />
+              <input type="radio" name="stage" checked={stage === option} onChange={() => setStage(option)} className="accent-flame-700" />
               {option}
             </label>
           ))}
@@ -115,14 +115,14 @@ export function AcademicProfileForm({
             return (
               <div
                 key={university.id}
-                className={`flex items-start justify-between gap-2 border p-3 ${isChosen ? "border-teal-600 bg-teal-50/40" : "border-line"}`}
+                className={`flex items-start justify-between gap-2 border p-3 ${isChosen ? "border-flame-600 bg-flame-50/40" : "border-line"}`}
               >
                 <label className="flex flex-1 cursor-pointer items-start gap-2 text-sm">
                   <input
                     type="checkbox"
                     checked={isChosen}
                     onChange={() => toggleUniversity(university.id)}
-                    className="mt-0.5 accent-teal-700"
+                    className="mt-0.5 accent-flame-700"
                   />
                   <span>
                     <span className="block font-medium text-ink-950">{university.short_name ?? university.name}</span>
@@ -136,7 +136,7 @@ export function AcademicProfileForm({
                       name="preferred"
                       checked={preferred === university.id}
                       onChange={() => setPreferred(university.id)}
-                      className="accent-teal-700"
+                      className="accent-flame-700"
                     />
                     Preferred
                   </label>

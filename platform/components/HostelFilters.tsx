@@ -150,7 +150,7 @@ export function HostelFilters({
                       event.target.checked ? [...current, facility] : current.filter((item) => item !== facility),
                     )
                   }
-                  className="mt-0.5 accent-teal-700"
+                  className="mt-0.5 accent-flame-700"
                 />
                 {facility}
               </label>

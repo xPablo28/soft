@@ -33,7 +33,7 @@ export default async function RoomsPage({ params }: { params: Promise<{ id: stri
         eyebrow="Inventory"
         title="Rooms and availability"
         description="Each room is tracked individually. A room held during checkout, committed to a reservation or occupied by a booking cannot be sold twice."
-        actions={<Link href={`/manager/hostels/${hostel.id}`} className="text-sm text-teal-700 hover:underline">Back to listing</Link>}
+        actions={<Link href={`/manager/hostels/${hostel.id}`} className="text-sm text-flame-700 hover:underline">Back to listing</Link>}
       />
       <RoomManager
         hostelId={hostel.id}

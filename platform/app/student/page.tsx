@@ -113,7 +113,7 @@ export default async function StudentOverview() {
         <section>
           <div className="flex items-center justify-between">
             <h2 className={ui.h2}>Active reservations</h2>
-            <Link href="/student/reservations" className="text-sm font-medium text-teal-700 hover:underline">
+            <Link href="/student/reservations" className="text-sm font-medium text-flame-700 hover:underline">
               View all
             </Link>
           </div>
@@ -150,7 +150,7 @@ export default async function StudentOverview() {
 
           <div className="mt-6 flex items-center justify-between">
             <h2 className={ui.h2}>My accommodation</h2>
-            <Link href="/student/bookings" className="text-sm font-medium text-teal-700 hover:underline">
+            <Link href="/student/bookings" className="text-sm font-medium text-flame-700 hover:underline">
               View all
             </Link>
           </div>
@@ -218,7 +218,7 @@ export default async function StudentOverview() {
           <section className="border border-line bg-surface p-5">
             <div className="flex items-center justify-between">
               <h2 className={ui.h3}>Recent notifications</h2>
-              <Link href="/notifications" className="text-xs font-medium text-teal-700 hover:underline">
+              <Link href="/notifications" className="text-xs font-medium text-flame-700 hover:underline">
                 All
               </Link>
             </div>

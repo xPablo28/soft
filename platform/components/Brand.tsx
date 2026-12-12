@@ -9,7 +9,7 @@ export function BrandMark({ short, size = 36 }: { short: string; size?: number }
   return (
     <span
       aria-hidden="true"
-      className="relative inline-flex shrink-0 items-center justify-center bg-teal-700 text-white"
+      className="relative inline-flex shrink-0 items-center justify-center bg-flame-700 text-white"
       style={{ width: size, height: size, borderRadius: 3 }}
     >
       <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full" fill="none">

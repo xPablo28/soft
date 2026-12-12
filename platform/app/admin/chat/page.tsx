@@ -48,14 +48,14 @@ export default async function StaffChatPage({
                 <li key={conversation.id}>
                   <Link
                     href={`/admin/chat?session=${conversation.id}`}
-                    className={`block p-3.5 ${selected ? "bg-teal-50/60" : "hover:bg-paper"}`}
+                    className={`block p-3.5 ${selected ? "bg-flame-50/60" : "hover:bg-paper"}`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="truncate text-sm font-semibold text-ink-950">
                         {conversation.visitor_name?.trim() || "Visitor"}
                       </p>
                       {unread > 0 && (
-                        <span className="shrink-0 rounded-full bg-teal-700 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                        <span className="shrink-0 rounded-full bg-flame-700 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                           {unread} new
                         </span>
                       )}
@@ -96,7 +96,7 @@ async function ChatTranscript({ sessionId }: { sessionId: string }) {
           <li key={message.id} className={`flex ${message.sender === "staff" ? "justify-end" : "justify-start"}`}>
             <div
               className={`max-w-[85%] border px-3.5 py-2.5 ${
-                message.sender === "staff" ? "border-teal-600/30 bg-teal-50" : "border-line bg-paper"
+                message.sender === "staff" ? "border-flame-600/30 bg-flame-50" : "border-line bg-paper"
               }`}
             >
               <p className="text-[11px] font-medium text-ink-700">

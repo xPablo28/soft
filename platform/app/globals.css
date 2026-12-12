@@ -2,31 +2,37 @@
 
 @theme {
   /* ---------------------------------------------------------------------
-     Ink & ember
-     Three families only: jet black for type and the dark surfaces, a warm
-     soft white for paper, and flame orange as the single accent. Greys are
-     warm (a trace of red) so they sit beside the orange instead of fighting
-     it. The "teal" scale is kept as a name because it is the accent alias
-     across every screen; its values are now flame.
-     --------------------------------------------------------------------- */
-  --color-paper: #f4f1ec; /* soft white, warmed */
-  --color-paper-deep: #ebe6de;
-  --color-surface: #fbfaf8;
-  --color-ink-950: #0a0a0b; /* jet */
-  --color-ink-900: #141416;
-  --color-ink-800: #212124;
-  --color-ink-700: #3a3a3f;
-  --color-ink-600: #55555c;
-  --color-ink-500: #74747c;
-  --color-ink-400: #9a9aa1;
-  --color-line: #e3ded5;
-  --color-line-strong: #cdc6ba;
+     Jet, bone and flame.
 
-  --color-teal-50: #fdf0e8;
-  --color-teal-100: #fbdccb;
-  --color-teal-600: #e3500f;
-  --color-teal-700: #cf4409; /* flame, default accent */
-  --color-teal-800: #a93705;
+     Jet    #070708 — a true black with a trace of blue, so it reads cold and
+                      expensive rather than brown.
+     Bone   #f7f5f0 — a soft white that is warm but not cream.
+     Flame  #ff5c00 — a real flame. The mid tone does the work; 700 is the
+                      button and link colour, 600 the hover, 800 the pressed
+                      and text-on-light tone.
+
+     The neutrals carry no red at all: with a saturated orange in the room,
+     any warmth in the greys turns the whole page to mud. That is the blend
+     that was wrong before.
+     --------------------------------------------------------------------- */
+  --color-paper: #f7f5f0; /* bone */
+  --color-paper-deep: #eeebe4;
+  --color-surface: #fffefc;
+  --color-ink-950: #070708; /* jet */
+  --color-ink-900: #101012;
+  --color-ink-800: #1c1c1f;
+  --color-ink-700: #29292d;
+  --color-ink-600: #4a4a50;
+  --color-ink-500: #6e6e75;
+  --color-ink-400: #9b9ba2;
+  --color-line: #e6e2da;
+  --color-line-strong: #cfc9bd;
+
+  --color-flame-50: #fff1e8;
+  --color-flame-100: #ffe0cc;
+  --color-flame-600: #ff6d1f;
+  --color-flame-700: #e85000; /* the working flame */
+  --color-flame-800: #b83f00;
 
   --color-amber-bg: #fdf3e2;
   --color-amber-ink: #8a5a06;
@@ -54,12 +60,12 @@
     letter-spacing: -0.025em;
   }
   :focus-visible {
-    outline: 2px solid var(--color-teal-700);
+    outline: 2px solid var(--color-flame-700);
     outline-offset: 3px;
   }
   ::selection {
     background: var(--color-ink-950);
-    color: var(--color-teal-100);
+    color: var(--color-flame-100);
   }
   ::placeholder {
     color: var(--color-ink-400);
@@ -73,7 +79,7 @@
   .field:focus {
     border-color: var(--color-ink-950);
     outline: none;
-    box-shadow: inset 0 -2px 0 0 var(--color-teal-700);
+    box-shadow: inset 0 -2px 0 0 var(--color-flame-700);
   }
   .field-area {
     @apply min-h-24 w-full rounded-none border border-line-strong bg-surface px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400;
@@ -306,7 +312,7 @@ button {
     width: 0.42rem;
     height: 0.42rem;
     border-radius: 9999px;
-    background: var(--color-teal-700);
+    background: var(--color-flame-700);
     flex: none;
   }
 
@@ -326,7 +332,7 @@ button {
     -webkit-text-stroke: 1px var(--color-line-strong);
   }
   .numeral-ghost:hover {
-    -webkit-text-stroke-color: var(--color-teal-700);
+    -webkit-text-stroke-color: var(--color-flame-700);
   }
 
   /* Display type: the serif is reserved for statements, never for UI. */
@@ -371,7 +377,7 @@ button {
 
   .ember-rule {
     height: 2px;
-    background: linear-gradient(90deg, var(--color-teal-700), transparent);
+    background: linear-gradient(90deg, var(--color-flame-700), transparent);
   }
 }
 
@@ -379,4 +385,395 @@ button {
   html { scroll-behavior: auto; }
   .index-row:hover { padding-inline: 0; }
   .arrow-link:hover svg, .group:hover .arrow-link svg { transform: none; }
+}
+
+
+/* ---------------------------------------------------------------------------
+   The opening act: a building that rises out of the phone
+   A student taps the phone, a building grows out of it, and the page carries
+   on. Everything here is CSS; components/Overture.tsx only toggles `data-phase`
+   and `data-tapped` on one element.
+   --------------------------------------------------------------------------- */
+
+.overture {
+  --rise: 0px;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  background: var(--color-ink-950);
+  color: var(--color-paper);
+  overflow: hidden;
+  transition: opacity 700ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.overture[data-phase="reveal"] { opacity: 0; pointer-events: none; }
+.overture[data-phase="gone"] { display: none; }
+
+/* A soft ember glow behind the scene, breathing while the scene waits. */
+.overture-glow {
+  position: absolute;
+  width: 46rem;
+  height: 46rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(207 68 9 / 0.22), transparent 62%);
+  filter: blur(30px);
+  animation: breathe 6s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.75; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+/* The grid the building is drawn on. */
+.overture-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgb(244 241 236 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(244 241 236 / 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 55%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 55%, #000 20%, transparent 75%);
+}
+
+/* The perspective plane everything shares. */
+.overture-stage::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6%;
+  width: 150%;
+  height: 46%;
+  margin-left: -75%;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse at center, rgb(255 92 0 / 0.18), transparent 70%);
+  filter: blur(18px);
+}
+.overture-stage {
+  position: relative;
+  width: min(22rem, 78vw);
+  aspect-ratio: 1 / 1.28;
+  perspective: 900px;
+  perspective-origin: 50% 62%;
+}
+
+/* ---- The building ------------------------------------------------------- */
+.building {
+  position: absolute;
+  left: 50%;
+  bottom: 30%;
+  width: 13rem;
+  height: 15.5rem;
+  margin-left: -6.5rem;
+  transform-style: preserve-3d;
+  transform: rotateX(56deg) rotateZ(-38deg) scale(0.04);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transition:
+    transform 1500ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 500ms ease;
+}
+.overture[data-tapped="true"] .building {
+  transform: rotateX(56deg) rotateZ(-38deg) translateZ(0) scale(1);
+  opacity: 1;
+}
+
+/* The two visible walls sit on a right angle; floor plates stack between. */
+.wall {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(244 241 236 / 0.28);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 2.1rem,
+      rgb(244 241 236 / 0.10) 2.1rem calc(2.1rem + 1px)
+    ),
+    linear-gradient(160deg, rgb(244 241 236 / 0.10), rgb(244 241 236 / 0.02));
+}
+.wall-back {
+  transform: translate3d(0, 0, -100px);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 2.1rem,
+      rgb(244 241 236 / 0.07) 2.1rem calc(2.1rem + 1px)
+    ),
+    linear-gradient(200deg, rgb(244 241 236 / 0.06), rgb(207 68 9 / 0.05));
+}
+.wall-side {
+  transform: rotateY(90deg);
+  transform-origin: left center;
+  width: 200px;
+}
+
+/* Lit windows. Each one arrives a beat after the last. */
+.windows {
+  position: absolute;
+  inset: 0;
+}
+.win {
+  position: absolute;
+  width: 1.05rem;
+  height: 0.8rem;
+  background: rgb(207 68 9 / 0.85);
+  box-shadow: 0 0 12px rgb(207 68 9 / 0.55);
+  opacity: 0;
+  transform: scaleY(0.2);
+  transition: opacity 320ms ease, transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-delay: var(--win-delay, 0ms);
+}
+.overture[data-tapped="true"] .win {
+  opacity: 1;
+  transform: scaleY(1);
+}
+.win-cool { background: rgb(244 241 236 / 0.55); box-shadow: none; }
+
+/* The roof plate caps the stack. */
+.roof {
+  position: absolute;
+  inset: -1px;
+  transform: translate3d(0, -6px, 40px);
+  border: 1px solid rgb(207 68 9 / 0.55);
+  background: rgb(207 68 9 / 0.10);
+  opacity: 0;
+  transition: opacity 600ms ease 1100ms;
+}
+.overture[data-tapped="true"] .roof { opacity: 1; }
+
+/* ---- The phone ---------------------------------------------------------- */
+.phone {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 7.2rem;
+  height: 12.4rem;
+  margin-left: -3.6rem;
+  transform: rotateX(14deg);
+  transform-origin: 50% 100%;
+  border: 1px solid rgb(247 245 240 / 0.55);
+  border-radius: 1.35rem;
+  background: linear-gradient(165deg, #2a2a2f, #0d0d0f);
+  box-shadow:
+    0 0 0 6px rgb(232 80 0 / 0.10),
+    0 34px 70px -26px rgb(0 0 0 / 0.95),
+    0 0 90px -10px rgb(232 80 0 / 0.35),
+    inset 0 1px 0 rgb(247 245 240 / 0.22);
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.overture[data-tapped="true"] .phone {
+  transform: rotateX(14deg) translateY(14px) scale(0.97);
+}
+.phone-screen {
+  position: absolute;
+  inset: 0.45rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 12%, rgb(255 92 0 / 0.55), transparent 72%),
+    linear-gradient(180deg, #1a1a1e, #0b0b0d);
+  display: grid;
+  place-items: center;
+}
+
+/* The tap: a ring that leaves the fingertip and washes the screen flame. */
+.tap-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid rgb(207 68 9 / 0.9);
+  opacity: 0;
+}
+.overture[data-tapped="true"] .tap-ring {
+  animation: tap-wave 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes tap-wave {
+  0% { opacity: 0.9; transform: scale(0.25); }
+  100% { opacity: 0; transform: scale(3.4); }
+}
+
+/* The hand: a finger reaching in from the lower right, drawn not photographed.
+   A soft rounded shaft, a knuckle where it leaves the frame, and a lit nail. */
+.hand {
+  position: absolute;
+  right: -6.5rem;
+  bottom: 16%;
+  width: 11rem;
+  height: 2.6rem;
+  transform-origin: 100% 50%;
+  /* A finger, not a thumb: long, slim, pointing at the screen. */
+  transform: rotate(-14deg) translateX(0);
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1), opacity 500ms ease;
+  filter: drop-shadow(0 16px 26px rgb(0 0 0 / 0.6));
+  z-index: 3;
+}
+.overture[data-tapped="true"] .hand {
+  transform: rotate(-14deg) translateX(-22%);
+  opacity: 0.55;
+}
+.hand-shaft {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px 0.6rem 0.6rem 9999px;
+  background: linear-gradient(180deg, #fbf9f5 0%, #e4ddd1 46%, #bdb5a6 100%);
+}
+/* The nail: a pale oval at the tip. */
+.hand-nail {
+  position: absolute;
+  left: 0.4rem;
+  top: 50%;
+  width: 1.5rem;
+  height: 1.35rem;
+  margin-top: -0.675rem;
+  border-radius: 9999px / 58%;
+  background: linear-gradient(160deg, #ffffff, #ece5da);
+  box-shadow: inset 0 -1px 2px rgb(120 110 95 / 0.4);
+}
+/* The knuckle crease, so it reads as a joint rather than a tube. */
+.hand-crease {
+  position: absolute;
+  right: 3.4rem;
+  top: 16%;
+  width: 1px;
+  height: 68%;
+  background: rgb(120 110 95 / 0.28);
+}
+
+/* The instruction that invites the tap, and its successor. */
+.overture-copy {
+  position: relative;
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  text-align: center;
+  transition: opacity 400ms ease;
+}
+.overture-copy[data-hidden="true"] { opacity: 0; }
+.overture-hint {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(244 241 236 / 0.5);
+}
+.overture-hint::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background: var(--color-flame-700);
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.overture-skip {
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+  z-index: 2;
+  border-bottom: 1px solid transparent;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(244 241 236 / 0.45);
+}
+.overture-skip:hover { color: var(--color-paper); border-color: rgb(244 241 236 / 0.4); }
+
+/* After the tap the page beneath is ready; release the scroll lock. */
+html.overture-lock, html.overture-lock body { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .overture { display: none !important; }
+  .overture-glow, .overture-hint::before { animation: none; }
+  .building, .win, .roof, .phone, .finger { transition: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   Scroll choreography
+   Data attributes on sections; components/Motion.tsx writes the values.
+   --------------------------------------------------------------------------- */
+
+/* Pin: a tall section holds a shorter stage while the story advances. */
+.story {
+  position: relative;
+  height: 320vh;
+  background: var(--color-ink-950);
+  color: var(--color-paper);
+}
+.story-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.story-step {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: translate3d(0, 34px, 0) scale(0.985);
+  transition: opacity 520ms ease, transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.story-step[data-active="true"] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+/* The numeral that counts the story along. */
+.story-numeral {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 12vw, 9rem);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(244 241 236 / 0.22);
+  transition: -webkit-text-stroke-color 400ms ease;
+}
+.story-step[data-active="true"] .story-numeral {
+  -webkit-text-stroke-color: var(--color-flame-700);
+}
+.story-rail {
+  position: absolute;
+  left: 50%;
+  bottom: 2.2rem;
+  width: min(16rem, 60vw);
+  height: 2px;
+  margin-left: min(-8rem, -30vw);
+  background: rgb(244 241 236 / 0.15);
+  overflow: hidden;
+}
+.story-rail-fill {
+  height: 100%;
+  background: var(--color-flame-700);
+  transform-origin: left center;
+  transform: scaleX(var(--story-progress, 0));
+}
+
+/* Wash: a section that changes its own light as it is scrolled through. */
+[data-wash] {
+  background: rgb(10 10 11 / var(--wash, 0));
+}
+
+/* The hero's own parallax: the photograph plane drifts against the page. */
+[data-parallax] {
+  transform: translate3d(0, calc(var(--parallax, 0) * -0.055px), 0);
+  will-change: transform;
+}
+[data-drift] {
+  transform: translate3d(0, calc(var(--drift, 0) * var(--drift-rate, 0.1) * -1px), 0);
+  will-change: transform;
 }

@@ -164,7 +164,7 @@ export default async function AdminReservationPage({ params }: { params: Promise
           )}
           <section className={ui.card}>
             <h2 className={ui.h3}>Hostel</h2>
-            <Link href={`/admin/hostels/${reservation.hostel_id}`} className="text-sm text-teal-700 hover:underline">{reservation.hostel_name}</Link>
+            <Link href={`/admin/hostels/${reservation.hostel_id}`} className="text-sm text-flame-700 hover:underline">{reservation.hostel_name}</Link>
           </section>
         </aside>
       </div>

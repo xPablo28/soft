@@ -73,7 +73,7 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
               <DefinitionList
                 items={[
                   { label: "Student", value: `${booking.student_name} · ${booking.student_email} (${booking.student_ref ?? "—"})` },
-                  { label: "Hostel", value: <a href={`/admin/hostels/${booking.hostel_id}`} className="text-teal-700 underline underline-offset-2">{booking.hostel_name}</a> },
+                  { label: "Hostel", value: <a href={`/admin/hostels/${booking.hostel_id}`} className="text-flame-700 underline underline-offset-2">{booking.hostel_name}</a> },
                   { label: "Manager", value: booking.manager_name },
                   { label: "Room", value: `${booking.category_name} · room ${booking.room_number ?? "—"}` },
                   { label: "Stay", value: `${formatDate(booking.accommodation_start)} – ${formatDate(booking.accommodation_end)}` },

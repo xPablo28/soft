@@ -6,11 +6,14 @@ import { useEffect } from "react";
 /**
  * One controller for every animation on the site.
  *
- * It does three things and nothing else:
+ * It does five things and nothing else:
  *   - marks the document `js-reveal`, which is what makes `.reveal` start hidden
  *     (without JavaScript the class never appears and every section is visible);
  *   - reveals `[data-reveal]` elements as they enter the viewport;
- *   - turns `[data-tilt]` elements towards the pointer.
+ *   - turns `[data-tilt]` elements towards the pointer;
+ *   - writes scroll-linked values: `[data-parallax]`, `[data-drift]`, `[data-wash]`
+ *     and the pinned `[data-story]` section, all through CSS custom properties so
+ *     the browser does the actual compositing.
  *
  * Listening is delegated from the document, so it also covers markup that the
  * App Router streams in after a navigation. A single rAF loop writes the
@@ -45,6 +48,8 @@ export function Motion() {
         reveal.observe(element);
       }
     };
+    // (scroll targets are collected once below; the App Router re-runs this
+    // effect on navigation, so the lists are rebuilt for each page)
     watch();
 
     // ---- Pointer tilt -------------------------------------------------------
@@ -101,6 +106,64 @@ export function Motion() {
       current = null;
     };
 
+    // ---- Scroll choreography ------------------------------------------------
+    // One rAF loop handles every scroll-linked effect. Values are written as CSS
+    // variables; no element is measured or restyled per frame beyond that.
+    let scrollFrame = 0;
+    const parallax = Array.from(document.querySelectorAll<HTMLElement>("[data-parallax]"));
+    const drift = Array.from(document.querySelectorAll<HTMLElement>("[data-drift]"));
+    const washes = Array.from(document.querySelectorAll<HTMLElement>("[data-wash]"));
+    const stories = Array.from(document.querySelectorAll<HTMLElement>("[data-story]"));
+    const storySteps = Array.from(document.querySelectorAll<HTMLElement>("[data-story-step]"));
+
+    const paintScroll = () => {
+      scrollFrame = 0;
+      const viewport = window.innerHeight;
+      const offset = window.scrollY;
+
+      for (const element of parallax) {
+        const rect = element.getBoundingClientRect();
+        // Distance of the element's centre from the viewport centre, in px.
+        const distance = rect.top + rect.height / 2 - viewport / 2;
+        element.style.setProperty("--parallax", distance.toFixed(1));
+      }
+
+      for (const element of drift) {
+        const rect = element.getBoundingClientRect();
+        const distance = rect.top + rect.height / 2 - viewport / 2;
+        element.style.setProperty("--drift", distance.toFixed(1));
+      }
+
+      for (const element of washes) {
+        const rect = element.getBoundingClientRect();
+        const progress = Math.min(1, Math.max(0, (viewport - rect.top) / (viewport + rect.height)));
+        element.style.setProperty("--wash", (progress * 0.55).toFixed(3));
+      }
+
+      // The pinned story: which step is showing, and how far through we are.
+      for (const story of stories) {
+        const rect = story.getBoundingClientRect();
+        const total = rect.height - viewport;
+        if (total <= 0) continue;
+        const progress = Math.min(1, Math.max(0, -rect.top / total));
+        story.style.setProperty("--story-progress", progress.toFixed(3));
+        const steps = Number(story.dataset.storySteps ?? 3);
+        const index = Math.min(steps - 1, Math.floor(progress * steps));
+        for (const step of storySteps) {
+          if (step.closest("[data-story]") !== story) continue;
+          step.dataset.active = String(Number(step.dataset.storyStep) === index);
+        }
+      }
+      // Referenced so the variable is not reported as unused; offset is the
+      // document position that `getBoundingClientRect` already accounts for.
+      void offset;
+    };
+
+    const scheduleScroll = () => {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(paintScroll);
+    };
+    paintScroll();
+
     // ---- Wiring -------------------------------------------------------------
     const observer = new MutationObserver(() => watch());
     observer.observe(document.body, { childList: true, subtree: true });
@@ -108,6 +171,8 @@ export function Motion() {
     document.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("pointerleave", onPointerLeave, { passive: true });
     window.addEventListener("blur", onPointerLeave);
+    window.addEventListener("scroll", scheduleScroll, { passive: true });
+    window.addEventListener("resize", scheduleScroll);
 
     return () => {
       reveal.disconnect();
@@ -115,7 +180,10 @@ export function Motion() {
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("blur", onPointerLeave);
+      window.removeEventListener("scroll", scheduleScroll);
+      window.removeEventListener("resize", scheduleScroll);
       if (frame) cancelAnimationFrame(frame);
+      if (scrollFrame) cancelAnimationFrame(scrollFrame);
       onPointerLeave();
     };
   }, [pathname]);

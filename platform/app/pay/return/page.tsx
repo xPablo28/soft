@@ -63,7 +63,7 @@ export default async function PaymentReturnPage({
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-4 py-12">
-      <div className={`${ui.card} border-t-4 ${paid ? "border-t-teal-600" : "border-t-amber-ink"}`}>
+      <div className={`${ui.card} border-t-4 ${paid ? "border-t-flame-600" : "border-t-amber-ink"}`}>
         <p className={ui.label}>{paid ? "Payment confirmed" : "Payment not confirmed"}</p>
         <h1 className="mt-1 text-xl font-semibold text-ink-950">
           {paid

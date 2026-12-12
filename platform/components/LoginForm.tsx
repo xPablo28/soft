@@ -69,7 +69,7 @@ export function LoginForm({
       </div>
       <PasswordField id="password" name="password" />
       <div className="flex items-center justify-between text-sm">
-        <a href="/support" className="text-teal-700 hover:underline">
+        <a href="/support" className="text-flame-700 hover:underline">
           Trouble signing in?
         </a>
       </div>

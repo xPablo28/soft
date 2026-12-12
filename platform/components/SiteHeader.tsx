@@ -45,7 +45,7 @@ export async function SiteHeader() {
                   <path d="M10 20a2 2 0 0 0 4 0" strokeLinecap="round" />
                 </svg>
                 {unreadCount > 0 && (
-                  <span className="absolute right-1 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-semibold text-white">
+                  <span className="absolute right-1 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-flame-700 px-1 text-[10px] font-semibold text-white">
                     {unreadCount}
                   </span>
                 )}
@@ -63,7 +63,7 @@ export async function SiteHeader() {
             <>
               <a
                 href={SUPPORT_LINE.tel}
-                className="hidden items-center gap-1.5 whitespace-nowrap border-l border-white/15 px-3 py-2 text-sm font-medium text-teal-100 hover:text-teal-600 xl:inline-flex"
+                className="hidden items-center gap-1.5 whitespace-nowrap border-l border-white/15 px-3 py-2 text-sm font-medium text-flame-100 hover:text-flame-600 xl:inline-flex"
                 title={`Call the support line — ${SUPPORT_LINE.hours}`}
                 aria-label={`Call the support line on ${SUPPORT_LINE.display}`}
               >
@@ -75,7 +75,7 @@ export async function SiteHeader() {
               <Link href="/login" className="whitespace-nowrap px-2 py-2 text-sm font-medium text-paper/85 hover:text-paper sm:px-3">
                 Sign in
               </Link>
-              <Link href="/register" className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-none bg-teal-700 px-3 text-sm font-semibold text-white hover:bg-teal-800 sm:px-3.5">
+              <Link href="/register" className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-none bg-flame-700 px-3 text-sm font-semibold text-white hover:bg-flame-800 sm:px-3.5">
                 Create account
               </Link>
             </>
@@ -87,7 +87,7 @@ export async function SiteHeader() {
 }
 
 const navLink =
-  "relative px-3 py-2 text-ink-400 hover:text-paper after:absolute after:inset-x-3 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-teal-700 after:transition-transform after:duration-200 hover:after:scale-x-100";
+  "relative px-3 py-2 text-ink-400 hover:text-paper after:absolute after:inset-x-3 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-flame-700 after:transition-transform after:duration-200 hover:after:scale-x-100";
 
 const linkButton =
   "hidden h-9 items-center rounded-none border border-white/25 px-3 text-sm font-medium text-paper hover:border-paper sm:inline-flex";

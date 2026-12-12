@@ -102,7 +102,7 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
             <DefinitionList
               items={[
                 { label: "Booking reference", value: <span className="font-mono text-xs">{booking.booking_ref}</span> },
-                { label: "Hostel", value: <Link href={`/hostels/${booking.hostel_slug}`} className="text-teal-700 hover:underline">{booking.hostel_name}</Link> },
+                { label: "Hostel", value: <Link href={`/hostels/${booking.hostel_slug}`} className="text-flame-700 hover:underline">{booking.hostel_name}</Link> },
                 { label: "Room category", value: `${booking.category_name} · sleeps ${booking.occupancy}` },
                 { label: "Room", value: booking.room_number ?? "Assigned at check-in" },
                 { label: "Campus", value: booking.campus_name ?? "—" },

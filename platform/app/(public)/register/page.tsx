@@ -28,7 +28,7 @@ export default async function RegisterPage({
       </div>
       <p className="mt-4 text-center text-sm text-ink-600">
         Already registered?{" "}
-        <Link href="/login" className="font-medium text-teal-700 hover:underline">
+        <Link href="/login" className="font-medium text-flame-700 hover:underline">
           Sign in
         </Link>
       </p>

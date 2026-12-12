@@ -81,7 +81,7 @@ export default async function AdminManagerPage({ params }: { params: Promise<{ i
                 <tbody>
                   {hostels.map((hostel) => (
                     <tr key={hostel.id}>
-                      <td className={ui.td}><Link href={`/admin/hostels/${hostel.id}`} className="font-medium text-teal-700 hover:underline">{hostel.name}</Link><span className="block text-[11px] text-ink-500">{hostel.area}</span></td>
+                      <td className={ui.td}><Link href={`/admin/hostels/${hostel.id}`} className="font-medium text-flame-700 hover:underline">{hostel.name}</Link><span className="block text-[11px] text-ink-500">{hostel.area}</span></td>
                       <td className={ui.td}>{hostel.available} / {hostel.rooms} rooms free</td>
                       <td className={ui.td}><Badge status={hostel.status} label={hostel.status} /></td>
                     </tr>

@@ -75,6 +75,15 @@ export function SiteTour({ defaultOpen = false }: { defaultOpen?: boolean }) {
       return; // storage blocked: do not nag on every visit
     }
     if (seen) return;
+    // The opening act owns a first visit. Wait for a later one so the two
+    // never stack on the same screen.
+    let overtureSeen = "1";
+    try {
+      overtureSeen = window.localStorage.getItem("hg-overture-seen") ?? "";
+    } catch {
+      /* ignore */
+    }
+    if (!overtureSeen) return;
     const timer = setTimeout(() => {
       setOpen(true);
       try {
@@ -108,7 +117,7 @@ export function SiteTour({ defaultOpen = false }: { defaultOpen?: boolean }) {
           setStep(0);
           setOpen(true);
         }}
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-800 underline underline-offset-2 hover:text-teal-700"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-flame-800 underline underline-offset-2 hover:text-flame-700"
       >
         <TourIcon />
         How booking works
@@ -131,7 +140,7 @@ export function SiteTour({ defaultOpen = false }: { defaultOpen?: boolean }) {
               <span
                 key={item.eyebrow}
                 className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
-                  index <= step ? "bg-teal-600" : "bg-line"
+                  index <= step ? "bg-flame-600" : "bg-line"
                 }`}
               />
             ))}
@@ -158,7 +167,7 @@ export function SiteTour({ defaultOpen = false }: { defaultOpen?: boolean }) {
             <ul key={step} className="tour-points mt-4 space-y-2">
               {current.points.map((point) => (
                 <li key={point} className="flex items-start gap-2 text-sm text-ink-800">
-                  <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600" />
+                  <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-flame-600" />
                   {point}
                 </li>
               ))}
@@ -173,7 +182,7 @@ export function SiteTour({ defaultOpen = false }: { defaultOpen?: boolean }) {
                     onClick={() => setStep(index)}
                     aria-label={`Go to ${item.eyebrow}`}
                     aria-current={index === step}
-                    className={`h-2 w-2 rounded-full transition ${index === step ? "bg-teal-700" : "bg-line-strong hover:bg-ink-400"}`}
+                    className={`h-2 w-2 rounded-full transition ${index === step ? "bg-flame-700" : "bg-line-strong hover:bg-ink-400"}`}
                   />
                 ))}
               </div>

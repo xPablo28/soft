@@ -93,7 +93,7 @@ export default async function AdminStudentPage({ params }: { params: Promise<{ i
                   <li key={university.name} className="flex flex-wrap items-center gap-2">
                     <span>{university.name} ({university.short_name})</span>
                     {university.campus_name && <span className="text-xs text-ink-500">· {university.campus_name}</span>}
-                    {university.is_primary && <span className="text-[11px] font-medium text-teal-700">primary</span>}
+                    {university.is_primary && <span className="text-[11px] font-medium text-flame-700">primary</span>}
                     <span className="text-[11px] text-ink-400">({university.status})</span>
                   </li>
                 ))}
@@ -116,7 +116,7 @@ export default async function AdminStudentPage({ params }: { params: Promise<{ i
                       <td className={ui.td}>{booking.hostel_name}</td>
                       <td className={ui.td}>{formatMoney(Number(booking.total_minor))}</td>
                       <td className={ui.td}><Badge status={booking.status} label={BOOKING_STATUS_LABELS[booking.status] ?? booking.status} /></td>
-                      <td className={ui.td}><a href={`/admin/bookings/${booking.id}`} className="text-xs text-teal-700 hover:underline">Open</a></td>
+                      <td className={ui.td}><a href={`/admin/bookings/${booking.id}`} className="text-xs text-flame-700 hover:underline">Open</a></td>
                     </tr>
                   ))}
                 </tbody>
@@ -132,7 +132,7 @@ export default async function AdminStudentPage({ params }: { params: Promise<{ i
                       <td className={ui.td}>{reservation.hostel_name}</td>
                       <td className={ui.td}>{formatMoney(Number(reservation.amount_minor))}</td>
                       <td className={ui.td}><Badge status={reservation.status} label={RESERVATION_STATUS_LABELS[reservation.status] ?? reservation.status} /></td>
-                      <td className={ui.td}><a href={`/admin/reservations/${reservation.id}`} className="text-xs text-teal-700 hover:underline">Open</a></td>
+                      <td className={ui.td}><a href={`/admin/reservations/${reservation.id}`} className="text-xs text-flame-700 hover:underline">Open</a></td>
                     </tr>
                   ))}
                 </tbody>
@@ -144,7 +144,7 @@ export default async function AdminStudentPage({ params }: { params: Promise<{ i
                 <ul className="mt-1 space-y-1 text-sm">
                   {tickets.map((ticket) => (
                     <li key={ticket.id}>
-                      <a href={`/admin/support/${ticket.id}`} className="text-teal-700 hover:underline">{ticket.ticket_ref}</a>{" "}
+                      <a href={`/admin/support/${ticket.id}`} className="text-flame-700 hover:underline">{ticket.ticket_ref}</a>{" "}
                       {ticket.subject} <span className="text-xs text-ink-400">({ticket.status})</span>
                     </li>
                   ))}

@@ -30,7 +30,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
             <li key={message.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div
                 className={`max-w-[85%] border px-4 py-3 ${
-                  mine ? "border-teal-600/30 bg-teal-50" : "border-line bg-surface"
+                  mine ? "border-flame-600/30 bg-flame-50" : "border-line bg-surface"
                 }`}
               >
                 <p className="text-xs font-medium text-ink-700">

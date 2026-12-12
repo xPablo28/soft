@@ -11,7 +11,7 @@ export const ui = {
      state and emphasis, it does not shout on every button. */
   btn: "inline-flex h-10 items-center justify-center gap-2 rounded-none bg-ink-950 px-4 text-sm font-semibold text-paper hover:bg-ink-800 disabled:cursor-not-allowed disabled:opacity-60",
   btnAccent:
-    "inline-flex h-10 items-center justify-center gap-2 rounded-none bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex h-10 items-center justify-center gap-2 rounded-none bg-flame-700 px-4 text-sm font-semibold text-white hover:bg-flame-800 disabled:cursor-not-allowed disabled:opacity-60",
   btnSecondary:
     "inline-flex h-10 items-center justify-center gap-2 rounded-none border border-ink-950/25 bg-transparent px-4 text-sm font-medium text-ink-900 hover:border-ink-950 hover:bg-surface",
   btnGhost:
@@ -34,13 +34,13 @@ export const ui = {
   th: "border-b border-line-strong px-3 py-2 text-left text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink-500",
   td: "border-b border-line px-3 py-2.5 align-top text-ink-800",
   badge: "inline-flex items-center gap-1 rounded-none px-2 py-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.08em]",
-  badgeGreen: "bg-teal-50 text-teal-800",
+  badgeGreen: "bg-flame-50 text-flame-800",
   badgeAmber: "bg-amber-bg text-amber-ink",
   badgeRed: "bg-danger-bg text-danger-ink",
   badgeNeutral: "border border-line-strong text-ink-600",
   banner: "border border-line bg-surface px-4 py-3 text-sm leading-relaxed",
   bannerError: "border border-danger/30 bg-danger-bg px-4 py-3 text-sm leading-relaxed text-danger-ink",
-  bannerSuccess: "border border-teal-600/30 bg-teal-50 px-4 py-3 text-sm leading-relaxed text-teal-800",
+  bannerSuccess: "border border-flame-600/30 bg-flame-50 px-4 py-3 text-sm leading-relaxed text-flame-800",
 } as const;
 
 export const ADMISSION_STATUS_LABELS: Record<string, string> = {

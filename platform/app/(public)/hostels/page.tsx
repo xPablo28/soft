@@ -148,7 +148,7 @@ export default async function HostelsPage({ searchParams }: { searchParams: Prom
               is shown as confirmed. If you gain admission elsewhere, open a support case and we will apply the
               published reservation terms.
             </p>
-            <Link href="/legal/reservation-policy" className="mt-2 inline-block text-sm font-medium text-teal-700 hover:underline">
+            <Link href="/legal/reservation-policy" className="mt-2 inline-block text-sm font-medium text-flame-700 hover:underline">
               Read the reservation policy
             </Link>
           </div>

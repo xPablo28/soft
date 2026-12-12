@@ -93,7 +93,7 @@ export default async function AdminBookingsPage({ searchParams }: { searchParams
                     <td className={ui.td}>
                       {formatMoney(Number(booking.manager_payout_minor))}
                       <span className="block text-[11px] text-ink-500">commission {formatMoney(Number(booking.platform_commission_minor))}</span>
-                      {booking.settlement_id ? <span className="block text-[11px] text-teal-700">settled</span> : <span className="block text-[11px] text-ink-400">unsettled</span>}
+                      {booking.settlement_id ? <span className="block text-[11px] text-flame-700">settled</span> : <span className="block text-[11px] text-ink-400">unsettled</span>}
                     </td>
                   )}
                   <td className={ui.td}>{booking.payment_status ?? "—"}</td>

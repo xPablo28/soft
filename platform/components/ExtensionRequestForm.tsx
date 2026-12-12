@@ -57,11 +57,11 @@ export function ExtensionRequestForm({ reservationId, expiryDate }: { reservatio
           <label
             key={item.days}
             className={`flex cursor-pointer items-center justify-between border px-3 py-2 text-sm ${
-              days === item.days ? "border-teal-600 bg-teal-50/50" : "border-line"
+              days === item.days ? "border-flame-600 bg-flame-50/50" : "border-line"
             }`}
           >
             <span className="flex items-center gap-2">
-              <input type="radio" name="days" checked={days === item.days} onChange={() => setDays(item.days)} className="accent-teal-700" />
+              <input type="radio" name="days" checked={days === item.days} onChange={() => setDays(item.days)} className="accent-flame-700" />
               {item.label}
             </span>
             <span className="font-medium text-ink-900">{formatMoney(item.amountMinor)}</span>

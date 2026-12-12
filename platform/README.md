@@ -32,14 +32,19 @@ Three families, nothing else:
 
 | Role | Token | Value |
 | --- | --- | --- |
-| Jet black — type, header, footer, hero | `ink-950` … `ink-400` | `#0a0a0b` … `#9a9aa1` |
-| Soft white — paper, surfaces | `paper`, `paper-deep`, `surface` | `#f4f1ec`, `#ebe6de`, `#fbfaf8` |
-| Flame orange — the single accent | `teal-50` … `teal-800` | `#cf4409` is the default |
+| Jet — type, header, footer, hero | `ink-950` … `ink-400` | `#070708` … `#9b9ba2` |
+| Bone — paper, surfaces | `paper`, `paper-deep`, `surface` | `#f7f5f0`, `#eeebe4`, `#fffefc` |
+| Flame — the single accent | `flame-50` … `flame-800` | `#e85000` is the working tone |
 
-The greys are warm (a trace of red) so they sit beside the flame instead of
-fighting it. **`teal-*` is the accent's name, not its colour** — the scale keeps
-its old class names because every screen already uses them; its values are now
-flame. Screens never hard-code a hex.
+Two rules make the blend work, and both were learned the hard way:
+
+- **The neutrals carry no red.** With a saturated orange in the room, any
+  warmth in the greys turns the page to mud. Jet is `#070708` — black with a
+  trace of blue — and the paper is a warm bone, not cream.
+- **Flame has three jobs only:** state, live figures, and the hover/focus mark.
+  Buttons are jet. When the accent appears it means something.
+
+Screens never hard-code a hex.
 
 The layout borrows the grammar of an editorial portfolio: a hairline rule and a
 small-caps `eyebrow` over each section, a numbered index (`01`, `02`, …) that
@@ -57,6 +62,28 @@ Rules that keep it from becoming decoration:
 - **No empty slots.** Where a live embed can fail (the OpenStreetMap campus
   maps), `components/CampusLocator.tsx` sits underneath with the coordinates and
   a link out, so the space always carries information.
+
+## The opening act and scroll choreography
+
+`components/Overture.tsx` is the first thing a new visitor sees: a drawn phone,
+a hand reaching for it, and — on the tap — a wireframe building that rises out
+of the screen while its windows light in flame. It plays once per browser,
+skips on Escape or the Skip control, and is not rendered at all under
+`prefers-reduced-motion` (the page simply opens normally). The booking tour
+waits for a later visit so the two never stack.
+
+Below it, `components/Motion.tsx` drives four scroll effects through one rAF
+loop, writing CSS custom properties that the browser composites:
+
+| Attribute | Effect |
+| --- | --- |
+| `[data-parallax]` | the hero's photo plane drifts against the page |
+| `[data-drift]` | a layer moves at its own speed (`--drift-rate`) |
+| `[data-wash]` | a section darkens as it scrolls through |
+| `[data-story]` | a tall section pins one stage and turns three steps |
+
+The pinned story is plain CSS `position: sticky` plus a scroll-progress
+variable; no library, no scroll hijacking, and the page still scrolls natively.
 
 ## Motion and depth
 

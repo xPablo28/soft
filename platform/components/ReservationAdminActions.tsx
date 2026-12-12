@@ -78,7 +78,7 @@ export function ReservationAdminActions({
             <li key={refundItem.id} className="flex items-center justify-between gap-2 border border-line px-2 py-1.5">
               <span className="font-mono text-[11px]">{refundItem.refund_ref}</span>
               <span>{formatMoney(Number(refundItem.amount_minor))}</span>
-              <span className={`text-xs ${refundItem.status === "completed" ? "text-teal-700" : "text-amber-ink"}`}>{refundItem.status}</span>
+              <span className={`text-xs ${refundItem.status === "completed" ? "text-flame-700" : "text-amber-ink"}`}>{refundItem.status}</span>
             </li>
           ))}
         </ul>

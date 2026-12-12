@@ -95,14 +95,14 @@ export function ReservationDecision({
       <fieldset className="mt-4">
         <legend className="label">How are you allocating?</legend>
         <div className="grid gap-2 sm:grid-cols-2">
-          <label className={`cursor-pointer border p-3 text-sm ${allocationType === "specific_room" ? "border-teal-600 bg-teal-50/50" : "border-line"}`}>
+          <label className={`cursor-pointer border p-3 text-sm ${allocationType === "specific_room" ? "border-flame-600 bg-flame-50/50" : "border-line"}`}>
             <span className="flex items-start gap-2">
               <input
                 type="radio"
                 name="allocation"
                 checked={allocationType === "specific_room"}
                 onChange={() => setAllocationType("specific_room")}
-                className="mt-0.5 accent-teal-700"
+                className="mt-0.5 accent-flame-700"
               />
               <span>
                 <span className="block font-medium text-ink-950">Specific room</span>
@@ -110,14 +110,14 @@ export function ReservationDecision({
               </span>
             </span>
           </label>
-          <label className={`cursor-pointer border p-3 text-sm ${allocationType === "room_category" ? "border-teal-600 bg-teal-50/50" : "border-line"}`}>
+          <label className={`cursor-pointer border p-3 text-sm ${allocationType === "room_category" ? "border-flame-600 bg-flame-50/50" : "border-line"}`}>
             <span className="flex items-start gap-2">
               <input
                 type="radio"
                 name="allocation"
                 checked={allocationType === "room_category"}
                 onChange={() => setAllocationType("room_category")}
-                className="mt-0.5 accent-teal-700"
+                className="mt-0.5 accent-flame-700"
               />
               <span>
                 <span className="block font-medium text-ink-950">Agreed room category</span>

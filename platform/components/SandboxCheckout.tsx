@@ -33,7 +33,7 @@ export function SandboxCheckout({ paymentId, alreadyPaid }: { paymentId: string;
     return (
       <p className="text-sm text-ink-600">
         This payment has already been completed.{" "}
-        <a href={`/api/payments/verify?payment_id=${encodeURIComponent(paymentId)}`} className="text-teal-700 underline underline-offset-2">
+        <a href={`/api/payments/verify?payment_id=${encodeURIComponent(paymentId)}`} className="text-flame-700 underline underline-offset-2">
           View status
         </a>
       </p>

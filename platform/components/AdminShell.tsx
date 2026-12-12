@@ -47,7 +47,7 @@ export async function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-3">
             <Brand name={brand.name} short={brand.short} tone="light" />
             <span className={`rounded-none px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] ${
-              user.role === "admin" ? "bg-teal-700 text-white" : "border border-white/25 text-paper/80"
+              user.role === "admin" ? "bg-flame-700 text-white" : "border border-white/25 text-paper/80"
             }`}>
               {user.role === "admin" ? "Admin console" : "Support"}
             </span>

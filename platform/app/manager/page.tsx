@@ -93,7 +93,7 @@ export default async function ManagerOverview() {
         <section>
           <div className="flex items-center justify-between">
             <h2 className={ui.h2}>Reservations</h2>
-            <Link href="/manager/reservations" className="text-sm font-medium text-teal-700 hover:underline">All reservations</Link>
+            <Link href="/manager/reservations" className="text-sm font-medium text-flame-700 hover:underline">All reservations</Link>
           </div>
           <div className="mt-3">
             {reservations.length === 0 ? (
@@ -124,7 +124,7 @@ export default async function ManagerOverview() {
 
           <div className="mt-6 flex items-center justify-between">
             <h2 className={ui.h2}>Recent bookings</h2>
-            <Link href="/manager/bookings" className="text-sm font-medium text-teal-700 hover:underline">All bookings</Link>
+            <Link href="/manager/bookings" className="text-sm font-medium text-flame-700 hover:underline">All bookings</Link>
           </div>
           <div className="mt-3">
             {bookings.length === 0 ? (

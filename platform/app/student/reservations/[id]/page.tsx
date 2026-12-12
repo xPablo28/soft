@@ -162,7 +162,7 @@ export default async function ReservationDetail({ params }: { params: Promise<{ 
               <DefinitionList
                 items={[
                   { label: "Reservation reference", value: <span className="font-mono text-xs">{reservation.reservation_ref}</span> },
-                  { label: "Hostel", value: <Link href={`/hostels/${reservation.hostel_slug}`} className="text-teal-700 hover:underline">{reservation.hostel_name}</Link> },
+                  { label: "Hostel", value: <Link href={`/hostels/${reservation.hostel_slug}`} className="text-flame-700 hover:underline">{reservation.hostel_name}</Link> },
                   { label: "University", value: reservation.university_name ?? "—" },
                   { label: "Campus", value: reservation.campus_name ?? "—" },
                   { label: "Room category", value: `${reservation.category_name} · sleeps ${reservation.category_occupancy}` },
@@ -177,7 +177,7 @@ export default async function ReservationDetail({ params }: { params: Promise<{ 
                     <span>
                       <span className="font-mono text-xs">{reservation.payment_ref}</span>
                       {reservation.payment_status === "paid" && (
-                        <Link href={`/student/transactions`} className="ml-2 text-teal-700 hover:underline">Receipt</Link>
+                        <Link href={`/student/transactions`} className="ml-2 text-flame-700 hover:underline">Receipt</Link>
                       )}
                     </span>
                   ) : "—" },
@@ -226,7 +226,7 @@ export default async function ReservationDetail({ params }: { params: Promise<{ 
               <ul className="mt-2 space-y-2">
                 {messages.map((thread) => (
                   <li key={thread.id}>
-                    <Link href={`/messages/${thread.id}`} className="flex items-center justify-between gap-2 text-sm text-teal-700 hover:underline">
+                    <Link href={`/messages/${thread.id}`} className="flex items-center justify-between gap-2 text-sm text-flame-700 hover:underline">
                       {thread.subject}
                       <span className="text-[11px] text-ink-500">{formatDate(thread.last_message_at)}</span>
                     </Link>

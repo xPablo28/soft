@@ -101,7 +101,7 @@ export default async function ManagerSettlementsPage() {
             <tbody>
               {unsettled.map((booking) => (
                 <tr key={booking.booking_id}>
-                  <td className={ui.td}><Link href={`/manager/bookings/${booking.booking_id}`} className="font-mono text-xs text-teal-700 hover:underline">{booking.booking_ref}</Link></td>
+                  <td className={ui.td}><Link href={`/manager/bookings/${booking.booking_id}`} className="font-mono text-xs text-flame-700 hover:underline">{booking.booking_ref}</Link></td>
                   <td className={ui.td}>{formatDate(booking.accommodation_start)}</td>
                   <td className={ui.td}>{formatMoney(Number(booking.gross_minor))}</td>
                   <td className={ui.td}>{formatMoney(Number(booking.commission_minor))}</td>

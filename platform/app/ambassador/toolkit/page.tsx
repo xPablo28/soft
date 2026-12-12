@@ -41,7 +41,7 @@ export default async function AmbassadorToolkitPage() {
 
       <section className={ui.card}>
         <h2 className={ui.h3}>Suggested message</h2>
-        <blockquote className="mt-2 border-l-2 border-teal-700 bg-paper px-4 py-3 text-sm leading-relaxed text-ink-700">
+        <blockquote className="mt-2 border-l-2 border-flame-700 bg-paper px-4 py-3 text-sm leading-relaxed text-ink-700">
           Looking for student accommodation near campus? {`{brand name}`} lists verified hostels with real prices and
           photographs. Register with my link and you can book a room or reserve one in advance before you travel:{" "}
           {`{your full link}`}

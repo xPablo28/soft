@@ -30,7 +30,7 @@ export function DashboardNav({
             aria-current={active ? "page" : undefined}
             className={`whitespace-nowrap px-3 py-2 text-sm transition-colors ${
               active
-                ? `border-b-2 border-teal-700 font-semibold ${onDark ? "text-paper" : "text-ink-950"}`
+                ? `border-b-2 border-flame-700 font-semibold ${onDark ? "text-paper" : "text-ink-950"}`
                 : onDark
                   ? "text-paper/55 hover:text-paper"
                   : "text-ink-600 hover:text-ink-950"

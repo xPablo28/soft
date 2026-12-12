@@ -121,7 +121,7 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
               <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {amenities.map((facility) => (
                   <li key={facility} className="flex items-center gap-2 text-sm text-ink-800">
-                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-teal-600" />
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-flame-600" />
                     {facility}
                   </li>
                 ))}
@@ -294,7 +294,7 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
             </dl>
             <p className="mt-3 border-t border-line pt-3 text-xs leading-relaxed text-ink-500">
               Questions about this hostel?{" "}
-              <Link href="/support" className="text-teal-700 underline underline-offset-2">
+              <Link href="/support" className="text-flame-700 underline underline-offset-2">
                 Contact support
               </Link>
               . Do not pay a hostel manager outside this platform.

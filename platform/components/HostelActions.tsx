@@ -144,14 +144,14 @@ export function HostelActions({
         </div>
 
         <label className="flex items-start gap-2 text-xs leading-relaxed text-ink-700">
-          <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} className="mt-0.5 accent-teal-700" />
+          <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} className="mt-0.5 accent-flame-700" />
           <span>
             I have read the{" "}
-            <a href="/legal/terms" target="_blank" rel="noreferrer" className="text-teal-700 underline underline-offset-2">
+            <a href="/legal/terms" target="_blank" rel="noreferrer" className="text-flame-700 underline underline-offset-2">
               booking terms
             </a>{" "}
             and the{" "}
-            <a href="/legal/refunds" target="_blank" rel="noreferrer" className="text-teal-700 underline underline-offset-2">
+            <a href="/legal/refunds" target="_blank" rel="noreferrer" className="text-flame-700 underline underline-offset-2">
               cancellation and refund policy
             </a>
             .

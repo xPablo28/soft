@@ -83,7 +83,7 @@ export default async function AdminAmbassadorsPage() {
                     <tr key={ambassador.user_id}>
                       <td className={ui.td}>
                         <span className="font-medium text-ink-950">{ambassador.full_name}</span>
-                        <span className="block font-mono text-[11px] text-teal-800">{ambassador.ambassador_ref}</span>
+                        <span className="block font-mono text-[11px] text-flame-800">{ambassador.ambassador_ref}</span>
                         <span className="block text-[11px] text-ink-500">{ambassador.email}</span>
                       </td>
                       <td className={ui.td}>{ambassador.university_name ?? "—"}</td>

@@ -116,7 +116,7 @@ export function SupportChat({ line, signedInName }: { line: Line; signedInName?:
         {!open && (
           <a
             href={`tel:${line.phone}`}
-            className="hidden items-center gap-2 border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-800 shadow-[0_10px_30px_-18px_rgb(15_27_45/0.6)] transition hover:border-teal-600 sm:flex"
+            className="hidden items-center gap-2 border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-800 shadow-[0_10px_30px_-18px_rgb(15_27_45/0.6)] transition hover:border-flame-600 sm:flex"
             aria-label={`Call the support line on ${line.phone}`}
           >
             <PhoneIcon />
@@ -129,7 +129,7 @@ export function SupportChat({ line, signedInName }: { line: Line; signedInName?:
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
-          className="relative inline-flex h-12 items-center gap-2 rounded-full bg-teal-700 px-4 text-sm font-semibold text-white shadow-[0_18px_44px_-16px_rgb(207_68_9/0.85)] transition hover:bg-teal-800"
+          className="relative inline-flex h-12 items-center gap-2 rounded-full bg-flame-700 px-4 text-sm font-semibold text-white shadow-[0_18px_44px_-16px_rgb(207_68_9/0.85)] transition hover:bg-flame-800"
         >
           {open ? <CloseIcon /> : <ChatIcon />}
           {open ? "Close" : "Chat with us"}
@@ -152,14 +152,14 @@ export function SupportChat({ line, signedInName }: { line: Line; signedInName?:
                 <p className="text-sm font-semibold text-ink-950">Hostel Ghana support</p>
                 <p className="text-[11px] text-ink-500">Live chat · {line.hours}</p>
               </div>
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-teal-800">
-                <span className="h-1.5 w-1.5 rounded-full bg-teal-600" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-flame-800">
+                <span className="h-1.5 w-1.5 rounded-full bg-flame-600" aria-hidden="true" />
                 Desk
               </span>
             </div>
             <a
               href={`tel:${line.phone}`}
-              className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-teal-800 hover:underline"
+              className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-flame-800 hover:underline"
             >
               <PhoneIcon />
               Call {formatPhone(line.phone)}
@@ -178,7 +178,7 @@ export function SupportChat({ line, signedInName }: { line: Line; signedInName?:
                 <div
                   className={`max-w-[88%] border px-3 py-2 ${
                     message.sender === "visitor"
-                      ? "border-teal-600/30 bg-teal-50 text-ink-800"
+                      ? "border-flame-600/30 bg-flame-50 text-ink-800"
                       : "border-line bg-paper text-ink-800"
                   }`}
                 >
@@ -195,7 +195,7 @@ export function SupportChat({ line, signedInName }: { line: Line; signedInName?:
             <div className="border-t border-line p-3.5">
               <p className="text-xs leading-relaxed text-ink-600">
                 This conversation is closed. Call the support line on{" "}
-                <a href={`tel:${line.phone}`} className="font-semibold text-teal-800 underline underline-offset-2">
+                <a href={`tel:${line.phone}`} className="font-semibold text-flame-800 underline underline-offset-2">
                   {formatPhone(line.phone)}
                 </a>{" "}
                 to continue.
@@ -233,7 +233,7 @@ export function SupportChat({ line, signedInName }: { line: Line; signedInName?:
                 <button
                   type="submit"
                   disabled={pending || text.trim().length < 2}
-                  className="inline-flex h-8 items-center rounded-sm bg-teal-700 px-3 text-xs font-semibold text-white transition hover:bg-teal-800 disabled:opacity-50"
+                  className="inline-flex h-8 items-center rounded-sm bg-flame-700 px-3 text-xs font-semibold text-white transition hover:bg-flame-800 disabled:opacity-50"
                 >
                   {pending ? "Sending…" : "Send"}
                 </button>

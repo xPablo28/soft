@@ -120,7 +120,7 @@ export function HeroScene({ photos, rooms }: { photos: ScenePhoto[]; rooms: numb
         <span className="block px-3 py-2.5">
           <span className="flex items-center justify-between gap-2">
             <span className="truncate text-sm font-semibold text-ink-950">{front.name}</span>
-            <span className="shrink-0 rounded-sm bg-teal-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-teal-800">
+            <span className="shrink-0 rounded-sm bg-flame-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-flame-800">
               Verified
             </span>
           </span>
@@ -148,7 +148,7 @@ export function HeroScene({ photos, rooms }: { photos: ScenePhoto[]; rooms: numb
           style={{ "--float-delay": "1400ms" } as React.CSSProperties}
         >
           <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-500">From, per year</p>
-          <p className="text-base font-semibold text-teal-800">{front.price}</p>
+          <p className="text-base font-semibold text-flame-800">{front.price}</p>
         </div>
       )}
 

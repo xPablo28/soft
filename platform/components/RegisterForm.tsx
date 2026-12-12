@@ -78,7 +78,7 @@ export function RegisterForm({
           ].map((option) => (
             <label
               key={option.value}
-              className={`cursor-pointer border p-3 ${role === option.value ? "border-teal-600 bg-teal-50/50" : "border-line-strong bg-surface"}`}
+              className={`cursor-pointer border p-3 ${role === option.value ? "border-flame-600 bg-flame-50/50" : "border-line-strong bg-surface"}`}
             >
               <span className="flex items-start gap-2">
                 <input
@@ -87,7 +87,7 @@ export function RegisterForm({
                   value={option.value}
                   checked={role === option.value}
                   onChange={() => setRole(option.value)}
-                  className="mt-0.5 accent-teal-700"
+                  className="mt-0.5 accent-flame-700"
                 />
                 <span>
                   <span className="block text-sm font-semibold text-ink-950">{option.title}</span>
@@ -162,11 +162,11 @@ export function RegisterForm({
       )}
 
       <label className="flex items-start gap-2 text-sm text-ink-700">
-        <input type="checkbox" name="terms" className="mt-0.5 accent-teal-700" />
+        <input type="checkbox" name="terms" className="mt-0.5 accent-flame-700" />
         <span>
           I agree to the{" "}
-          <Link href="/legal/terms" className="text-teal-700 underline underline-offset-2">terms</Link> and{" "}
-          <Link href="/legal/privacy" className="text-teal-700 underline underline-offset-2">privacy policy</Link>,
+          <Link href="/legal/terms" className="text-flame-700 underline underline-offset-2">terms</Link> and{" "}
+          <Link href="/legal/privacy" className="text-flame-700 underline underline-offset-2">privacy policy</Link>,
           and to the Data Protection Act, 2012 (Act 843).
         </span>
       </label>

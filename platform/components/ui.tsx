@@ -41,7 +41,7 @@ export function Stat({
   emphasis?: boolean;
 }) {
   return (
-    <div className={`${ui.cardTight} ${emphasis ? "border-teal-600/40 bg-teal-50/40" : ""}`}>
+    <div className={`${ui.cardTight} ${emphasis ? "border-flame-600/40 bg-flame-50/40" : ""}`}>
       <p className="text-xs font-medium text-ink-500">{label}</p>
       <p className="mt-1.5 text-xl font-semibold tracking-tight text-ink-950">{value}</p>
       {hint && <p className="mt-1 text-xs text-ink-500">{hint}</p>}
@@ -94,7 +94,7 @@ export function Breadcrumbs({ items }: { items: { href?: string; label: string }
         {items.map((item, index) => (
           <li key={`${item.label}-${index}`} className="flex items-center gap-1.5">
             {item.href ? (
-              <Link href={item.href} className="hover:text-teal-700">{item.label}</Link>
+              <Link href={item.href} className="hover:text-flame-700">{item.label}</Link>
             ) : (
               <span className="text-ink-700">{item.label}</span>
             )}

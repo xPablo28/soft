@@ -29,7 +29,7 @@ export function HomeSearch({ universities }: { universities: { id: string; name:
           </label>
           <select
             id="home-university"
-            className="h-10 w-full rounded-none border border-white/20 bg-ink-900 px-3 text-sm text-paper [&>option]:bg-ink-900 focus:border-teal-700 focus:outline-none"
+            className="h-10 w-full rounded-none border border-white/20 bg-ink-900 px-3 text-sm text-paper [&>option]:bg-ink-900 focus:border-flame-700 focus:outline-none"
             value={universityId}
             onChange={(event) => setUniversityId(event.target.value)}
           >
@@ -43,7 +43,7 @@ export function HomeSearch({ universities }: { universities: { id: string; name:
         </div>
         <button
           type="submit"
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-none bg-teal-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 sm:w-auto"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-none bg-flame-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-flame-800 sm:w-auto"
         >
           Search hostels
           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">

@@ -12,7 +12,7 @@ export function HostelCardView({ hostel }: { hostel: HostelCard }) {
       <div
         data-tilt
         data-tilt-strength="6"
-        className={`${ui.cardTilt} flex h-full flex-col border border-line bg-surface hover:border-teal-600`}
+        className={`${ui.cardTilt} flex h-full flex-col border border-line bg-surface hover:border-flame-600`}
       >
       <Link href={`/hostels/${hostel.slug}`} className="block">
         <div className="aspect-[16/10] w-full overflow-hidden bg-paper">
@@ -31,10 +31,10 @@ export function HostelCardView({ hostel }: { hostel: HostelCard }) {
       </Link>
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-2">
-          <Link href={`/hostels/${hostel.slug}`} className="text-sm font-semibold text-ink-950 hover:text-teal-800">
+          <Link href={`/hostels/${hostel.slug}`} className="text-sm font-semibold text-ink-950 hover:text-flame-800">
             {hostel.name}
           </Link>
-          <span className="shrink-0 rounded-sm bg-teal-50 px-1.5 py-0.5 text-[11px] font-medium text-teal-800">
+          <span className="shrink-0 rounded-sm bg-flame-50 px-1.5 py-0.5 text-[11px] font-medium text-flame-800">
             Verified
           </span>
         </div>

@@ -28,14 +28,14 @@ export default async function LoginPage({
         </div>
         <p className="mt-5 border-t border-line pt-4 text-sm text-ink-600">
           New to the platform?{" "}
-          <Link href="/register" className="font-medium text-teal-700 hover:underline">
+          <Link href="/register" className="font-medium text-flame-700 hover:underline">
             Create an account
           </Link>
         </p>
       </div>
       <p className="mt-4 text-center text-xs text-ink-500">
         Staff:{" "}
-        <Link href="/admin-login" className="underline underline-offset-2 hover:text-teal-700">
+        <Link href="/admin-login" className="underline underline-offset-2 hover:text-flame-700">
           administrator and support sign-in
         </Link>
       </p>

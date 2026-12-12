@@ -41,7 +41,7 @@ export default async function AdminOverviewPage() {
         <section className={`${ui.card}`}>
           <div className="flex items-center justify-between">
             <h2 className={ui.h2}>Platform finance</h2>
-            <Link href="/admin/finance" className="text-sm text-teal-700 hover:underline">Open finance</Link>
+            <Link href="/admin/finance" className="text-sm text-flame-700 hover:underline">Open finance</Link>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <Money label="Reservation fees" value={overview.revenue_reservation_minor} />
@@ -60,7 +60,7 @@ export default async function AdminOverviewPage() {
       <section className={ui.card}>
         <div className="flex items-center justify-between">
           <h2 className={ui.h2}>Recent actions</h2>
-          <Link href="/admin/audit" className="text-sm text-teal-700 hover:underline">Full audit log</Link>
+          <Link href="/admin/audit" className="text-sm text-flame-700 hover:underline">Full audit log</Link>
         </div>
         <ul className="mt-3 divide-y divide-line text-sm">
           {audit.map((entry) => (

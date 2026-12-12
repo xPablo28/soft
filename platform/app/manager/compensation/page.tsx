@@ -83,7 +83,7 @@ export default async function ManagerCompensationPage() {
       )}
       <p className={`${ui.body} max-w-3xl`}>
         Compensation is separate from accommodation settlement. Instants bookings you can see under{" "}
-        <a href="/manager/settlements" className="text-teal-700 underline underline-offset-2">settlements</a>, which
+        <a href="/manager/settlements" className="text-flame-700 underline underline-offset-2">settlements</a>, which
         shows the accommodation value, the platform commission and the net amount payable to you.
       </p>
     </div>

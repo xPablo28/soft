@@ -75,11 +75,11 @@ export default async function TransactionsPage() {
                   <td className={ui.td}>{formatDateTime(payment.paid_at ?? payment.created_at)}</td>
                   <td className={ui.td}>
                     {payment.purpose === "reservation" ? (
-                      <Link href={`/student/reservations/${payment.reservation_id}`} className="text-teal-700 hover:underline">
+                      <Link href={`/student/reservations/${payment.reservation_id}`} className="text-flame-700 hover:underline">
                         Reservation {payment.reservation_ref} · {payment.hostel_name}
                       </Link>
                     ) : (
-                      <Link href={`/student/bookings/${payment.booking_id}`} className="text-teal-700 hover:underline">
+                      <Link href={`/student/bookings/${payment.booking_id}`} className="text-flame-700 hover:underline">
                         Booking {payment.booking_ref} · {payment.hostel_name}
                       </Link>
                     )}
