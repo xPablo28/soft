@@ -54,7 +54,7 @@ export default async function HomePage() {
       <section className="home-hero">
         <div aria-hidden="true" className="home-hero-orbit" />
         <div className="home-hero-inner">
-          <div className="home-copy reveal" data-reveal="left">
+          <div className="home-copy home-hero-enter-left">
             <p className="home-kicker"><span />A better stay, closer to campus</p>
             <h1 className="home-title">
               Find a hostel
@@ -77,7 +77,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="home-visual-reveal reveal" data-reveal="right">
+          <div className="home-visual-reveal home-hero-enter-right">
             <div className="home-visual-wrap stage" data-parallax>
               <svg aria-hidden="true" className="home-route-detail" viewBox="0 0 220 170" fill="none">
                 <path d="M14 150c28-48 38-5 63-39s28-58 58-47 42 9 70-47" stroke="currentColor" strokeWidth="1.4" strokeDasharray="4 7" strokeLinecap="round" />

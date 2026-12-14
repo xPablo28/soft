@@ -100,6 +100,14 @@ button {
   from { opacity: 0; transform: translate3d(0, 18px, 0); }
   to { opacity: 1; transform: none; }
 }
+@keyframes home-hero-enter-left {
+  from { opacity: 0; transform: translate3d(-30px, 0, 0) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes home-hero-enter-right {
+  from { opacity: 0; transform: translate3d(30px, 0, 0) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
 @keyframes drift {
   from { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.96); }
   to { opacity: 1; transform: none; }
@@ -127,13 +135,13 @@ button {
   }
   .js-reveal .reveal {
     opacity: 0;
-    transform: translate3d(0, 18px, 0);
-    transition: opacity 620ms cubic-bezier(0.22, 1, 0.36, 1), transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translate3d(0, 24px, 0);
+    transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
     transition-delay: var(--reveal-delay, 0ms);
     will-change: opacity, transform;
   }
-  .js-reveal .reveal[data-reveal="left"] { transform: translate3d(-22px, 0, 0); }
-  .js-reveal .reveal[data-reveal="right"] { transform: translate3d(22px, 0, 0); }
+  .js-reveal .reveal[data-reveal="left"] { transform: translate3d(-30px, 0, 0); }
+  .js-reveal .reveal[data-reveal="right"] { transform: translate3d(30px, 0, 0); }
   .js-reveal .reveal[data-shown="true"] {
     opacity: 1;
     transform: none;
@@ -900,6 +908,8 @@ html.overture-lock, html.overture-lock body { overflow: hidden; }
   padding-block: clamp(3.5rem, 7vw, 6.4rem);
 }
 .home-copy { position: relative; z-index: 1; max-width: 38rem; }
+.home-hero-enter-left { animation: home-hero-enter-left 820ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: 60ms; }
+.home-hero-enter-right { animation: home-hero-enter-right 880ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: 150ms; }
 .home-kicker {
   display: flex;
   align-items: center;
@@ -1042,7 +1052,6 @@ html.overture-lock, html.overture-lock body { overflow: hidden; }
 }
 .home-assurances span { display: inline-flex; align-items: center; gap: 0.4rem; }
 .home-assurances svg { color: var(--color-flame-700); }
-.home-visual-reveal { --reveal-delay: 110ms; }
 .home-visual-wrap { position: relative; z-index: 1; padding: 1.25rem 0 0.65rem; }
 .home-route-detail { position: absolute; right: -3.5rem; bottom: 4.4rem; z-index: 0; width: 11rem; color: rgb(8 127 120 / 0.35); pointer-events: none; }
 .home-visual-tag {
@@ -1230,6 +1239,9 @@ html.overture-lock, html.overture-lock body { overflow: hidden; }
 @media (hover: hover) and (pointer: fine) {
   .home-featured-card:hover,
   .home-featured-card:focus-within {
+    --tilt-x: 1.6deg;
+    --tilt-y: -2.4deg;
+    --lift: -4px;
     border-color: rgb(8 127 120 / 0.32);
     box-shadow: 0 34px 72px -48px rgb(23 26 61 / 0.72);
   }
@@ -1237,7 +1249,11 @@ html.overture-lock, html.overture-lock body { overflow: hidden; }
   .home-featured-photo-link:focus-visible .home-featured-photo { transform: scale(1.045); }
 
   .home-university-card:hover,
-  .home-university-card:focus-visible { --lift: -4px; }
+  .home-university-card:focus-visible {
+    --tilt-x: 1.4deg;
+    --tilt-y: -2deg;
+    --lift: -4px;
+  }
   .home-university-card:hover .home-university-icon,
   .home-university-card:focus-visible .home-university-icon {
     transform: translateZ(16px) rotate(-4deg) scale(1.04);
@@ -1249,7 +1265,11 @@ html.overture-lock, html.overture-lock body { overflow: hidden; }
   .home-university-icon { transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease; }
 
   .home-hostel-card:hover,
-  .home-hostel-card:focus-visible { --lift: -4px; }
+  .home-hostel-card:focus-visible {
+    --tilt-x: -1.4deg;
+    --tilt-y: 2deg;
+    --lift: -4px;
+  }
   .home-hostel-card:hover .home-hostel-photo > img,
   .home-hostel-card:focus-visible .home-hostel-photo > img { transform: scale(1.045); }
   .home-hostel-title-row > svg { transition: transform 220ms ease, color 160ms ease; }
@@ -1260,6 +1280,22 @@ html.overture-lock, html.overture-lock body { overflow: hidden; }
   .home-step:hover { transform: translateY(-3px); border-color: rgb(8 127 120 / 0.25); box-shadow: 0 18px 36px -28px rgb(23 26 61 / 0.32); }
   .home-step-number { transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease; }
   .home-step:hover .home-step-number { transform: translateY(-2px) rotate(3deg); background: var(--color-flame-100); }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .home-university-card:active,
+  .home-hostel-card:active {
+    --tilt-x: 1deg;
+    --tilt-y: -1.4deg;
+    --lift: -2px;
+    transition-duration: 100ms;
+  }
+  .home-featured-card:has(.home-featured-photo-link:active) {
+    --tilt-x: 1deg;
+    --tilt-y: -1.4deg;
+    --lift: -2px;
+  }
+  .home-featured-photo-link:active .home-featured-photo { transform: scale(1.035); }
 }
 
 .home-support { padding: 0 1.5rem clamp(3rem, 6vw, 5rem); background: var(--color-paper); }
@@ -1491,4 +1527,6 @@ html.overture-lock, html.overture-lock body { overflow: hidden; }
   .home-hostel-card:hover,
   .home-step:hover,
   .home-button:hover { transform: none !important; }
+  .home-hero-enter-left,
+  .home-hero-enter-right { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
