@@ -53,7 +53,7 @@ export default async function ManagerHostelsPage() {
                 <div className="h-24 w-32 shrink-0 overflow-hidden border border-line bg-paper">
                   {hostel.photo_id ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={`/api/hostels/photo/${hostel.photo_id}`} alt={hostel.name} className="h-full w-full object-cover" />
+                    <img src={`/api/hostels/photo/${hostel.photo_id}?v=2`} alt={hostel.name} className="h-full w-full object-cover" />
                   ) : (
                     <div className="flex h-full items-center justify-center text-[11px] text-ink-400">No photograph</div>
                   )}

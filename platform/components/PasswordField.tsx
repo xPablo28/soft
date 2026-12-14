@@ -10,6 +10,7 @@ export function PasswordField({
   required = true,
   minLength,
   hint,
+  label = "Password",
 }: {
   id: string;
   name: string;
@@ -17,12 +18,13 @@ export function PasswordField({
   required?: boolean;
   minLength?: number;
   hint?: string;
+  label?: string;
 }) {
   const [visible, setVisible] = useState(false);
   return (
     <div>
       <label htmlFor={id} className="label">
-        Password
+        {label}
       </label>
       <div className="relative">
         <input

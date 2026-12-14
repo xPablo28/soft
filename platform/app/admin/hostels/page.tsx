@@ -61,7 +61,7 @@ export default async function AdminHostelsPage({ searchParams }: { searchParams:
               <div className="h-20 w-28 shrink-0 overflow-hidden border border-line bg-paper">
                 {hostel.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/api/hostels/photo/${hostel.photo}`} alt="" className="h-full w-full object-cover" />
+                  <img src={`/api/hostels/photo/${hostel.photo}?v=2`} alt="" className="h-full w-full object-cover" />
                 ) : (
                   <div className="flex h-full items-center justify-center text-[11px] text-ink-400">No photo</div>
                 )}

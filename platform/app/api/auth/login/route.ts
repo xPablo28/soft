@@ -26,5 +26,9 @@ export async function POST(request: Request) {
   });
 
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 401 });
-  return NextResponse.json({ ok: true, redirect: dashboardPath(result.user.role) });
+  return NextResponse.json({
+    ok: true,
+    passwordChangeRequired: result.passwordChangeRequired,
+    redirect: result.passwordChangeRequired ? "/change-password" : dashboardPath(result.user.role),
+  });
 }

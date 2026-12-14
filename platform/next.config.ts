@@ -34,7 +34,10 @@ const nextConfig: NextConfig = {
   // app; pin tracing to this app so Next.js does not guess the wrong root.
   outputFileTracingRoot: process.cwd(),
   outputFileTracingIncludes: {
-    "/*": ["./supabase/migrations/0001_init.sql"],
+    "/*": [
+      "./supabase/migrations/0001_init.sql",
+      "./supabase/migrations/0002_password_change_required.sql",
+    ],
   },
   async redirects() {
     return [

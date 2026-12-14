@@ -4,6 +4,10 @@ import { queryOne } from "@/lib/db";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+function notFound() {
+  return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
+}
+
 /**
  * Hostel photographs are stored in the database and streamed from here, so no
  * public storage bucket is needed. Only photographs of approved hostels (or of
@@ -11,7 +15,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(request: Request, context: { params: Promise<{ photoId: string }> }) {
   const { photoId } = await context.params;
-  if (!/^[0-9a-f-]{36}$/i.test(photoId)) return new Response("Not found", { status: 404 });
+  if (!/^[0-9a-f-]{36}$/i.test(photoId)) return notFound();
 
   const photo = await queryOne<{
     mime_type: string;
@@ -24,14 +28,14 @@ export async function GET(request: Request, context: { params: Promise<{ photoId
       where hp.id = $1`,
     [photoId],
   );
-  if (!photo) return new Response("Not found", { status: 404 });
+  if (!photo) return notFound();
 
   const isPublic = photo.status === "approved";
   if (!isPublic) {
     const user = await currentUser();
     const canReview = isStaff(user);
     const ownsListing = user?.role === "manager" && user.id === photo.manager_id;
-    if (!canReview && !ownsListing) return new Response("Not found", { status: 404 });
+    if (!canReview && !ownsListing) return notFound();
   }
 
   return new Response(new Uint8Array(photo.data), {

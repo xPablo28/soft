@@ -2,10 +2,12 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SupportChat } from "@/components/SupportChat";
 import { SUPPORT_LINE } from "@/lib/chat";
-import { currentUser } from "@/lib/auth";
+import { currentUser, pendingPasswordChangeUser } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const user = await currentUser();
+  const [user, pendingPasswordChange] = await Promise.all([currentUser(), pendingPasswordChangeUser()]);
+  if (pendingPasswordChange) redirect("/change-password");
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />

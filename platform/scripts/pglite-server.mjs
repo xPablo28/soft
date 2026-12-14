@@ -21,13 +21,18 @@ await db.exec(`
   );
 `);
 
-const schemaFile = path.join(root, "supabase", "migrations", "0001_init.sql");
-if (fs.existsSync(schemaFile)) {
-  const applied = await db.query("select name from schema_migrations where name = '0001_init'");
-  if (applied.rows.length === 0) {
-    await db.exec(fs.readFileSync(schemaFile, "utf8"));
-    await db.query("insert into schema_migrations (name) values ('0001_init') on conflict do nothing");
-    console.log("[db] applied schema 0001_init");
+const migrationsDir = path.join(root, "supabase", "migrations");
+if (fs.existsSync(migrationsDir)) {
+  const migrations = fs.readdirSync(migrationsDir)
+    .filter((file) => /^\d+_[a-z0-9_]+\.sql$/i.test(file))
+    .sort();
+  for (const file of migrations) {
+    const name = path.basename(file, ".sql");
+    const applied = await db.query("select name from schema_migrations where name = $1", [name]);
+    if (applied.rows.length > 0) continue;
+    await db.exec(fs.readFileSync(path.join(migrationsDir, file), "utf8"));
+    await db.query("insert into schema_migrations (name) values ($1) on conflict do nothing", [name]);
+    console.log(`[db] applied schema ${name}`);
   }
 }
 

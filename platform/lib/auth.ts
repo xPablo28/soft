@@ -20,6 +20,7 @@ export type SessionUser = {
   email: string;
   phone: string | null;
   status: "active" | "suspended" | "pending";
+  must_change_password: boolean;
   student_ref: string | null;
   manager_ref: string | null;
   ambassador_ref: string | null;
@@ -69,13 +70,13 @@ export async function destroySession(): Promise<void> {
   store.delete(SESSION_COOKIE);
 }
 
-/** Current signed-in user, or null. Cached per request. */
-export const currentUser = cache(async (): Promise<SessionUser | null> => {
+/** Read the authenticated account, including one restricted to a first-login password change. */
+const sessionUser = cache(async (): Promise<SessionUser | null> => {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const row = await queryOne<SessionUser>(
-    `select u.id, u.role, u.full_name, u.email, u.phone, u.status,
+    `select u.id, u.role, u.full_name, u.email, u.phone, u.status, u.must_change_password,
             sp.student_ref, hm.manager_ref, am.ambassador_ref
        from auth_sessions s
        join users u on u.id = s.user_id
@@ -85,9 +86,20 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
       where s.token_hash = $1 and s.expires_at > now()`,
     [sha256(token)],
   );
-  if (!row) return null;
-  if (row.status === "suspended") return null;
+  if (!row || row.status === "suspended") return null;
   return row;
+});
+
+/** Normal authenticated user. Pending-password sessions are blocked from normal app/API access. */
+export const currentUser = cache(async (): Promise<SessionUser | null> => {
+  const user = await sessionUser();
+  return user?.must_change_password ? null : user;
+});
+
+/** The only session allowed to access the mandatory first-login password-change screen. */
+export const pendingPasswordChangeUser = cache(async (): Promise<SessionUser | null> => {
+  const user = await sessionUser();
+  return user?.must_change_password ? user : null;
 });
 
 export function isAdmin(user: SessionUser | null): boolean {
@@ -100,21 +112,30 @@ export function isStaff(user: SessionUser | null): boolean {
 
 export async function requireUser(roles?: Role[]): Promise<SessionUser> {
   const user = await currentUser();
-  if (!user) redirect("/login");
+  if (!user) {
+    if (await pendingPasswordChangeUser()) redirect("/change-password");
+    redirect("/login");
+  }
   if (roles && !roles.includes(user.role)) redirect("/dashboard");
   return user;
 }
 
 export async function requireAdmin(): Promise<SessionUser> {
   const user = await currentUser();
-  if (!user) redirect("/admin/login");
+  if (!user) {
+    if (await pendingPasswordChangeUser()) redirect("/change-password");
+    redirect("/admin/login");
+  }
   if (user.role !== "admin") redirect("/dashboard");
   return user;
 }
 
 export async function requireStaff(): Promise<SessionUser> {
   const user = await currentUser();
-  if (!user) redirect("/admin/login");
+  if (!user) {
+    if (await pendingPasswordChangeUser()) redirect("/change-password");
+    redirect("/admin/login");
+  }
   if (!isStaff(user)) redirect("/dashboard");
   return user;
 }
@@ -151,7 +172,7 @@ export async function signIn(
   email: string,
   password: string,
   options: { staffOnly?: boolean; userAgent?: string | null } = {},
-): Promise<{ ok: true; user: SessionUser } | { ok: false; error: string }> {
+): Promise<{ ok: true; user: { role: Role }; passwordChangeRequired: boolean } | { ok: false; error: string }> {
   const given = email.trim().toLowerCase();
   const keys = await throttleKeys(given);
 
@@ -171,7 +192,8 @@ export async function signIn(
     status: string;
     password_hash: string | null;
     full_name: string;
-  }>("select id, role, status, password_hash, full_name from users where lower(email) = $1", [given]);
+    must_change_password: boolean;
+  }>("select id, role, status, password_hash, full_name, must_change_password from users where lower(email) = $1", [given]);
 
   const allowed = process.env.ADMIN_ALLOWED_EMAILS?.split(",")
     .map((value) => value.trim().toLowerCase())
@@ -228,9 +250,11 @@ export async function signIn(
     entityId: user.id,
   });
 
-  const full = await currentUser();
-  if (!full) return { ok: false, error: "Sign-in failed. Please try again." };
-  return { ok: true, user: full };
+  return {
+    ok: true,
+    user: { role: user.role },
+    passwordChangeRequired: user.must_change_password,
+  };
 }
 
 // ---------------------------------------------------------------------------

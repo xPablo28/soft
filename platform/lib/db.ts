@@ -31,13 +31,14 @@ export type Tx = {
   exec(sql: string): Promise<void>;
 };
 
-const MIGRATION_NAME = "0001_init";
+const MIGRATION_NAMES = ["0001_init", "0002_password_change_required"] as const;
 const SCHEMA_LOCK_KEY = 782_394_118;
 
-function schemaPath(): string {
+function schemaPath(name: (typeof MIGRATION_NAMES)[number]): string {
+  const fileName = `${name}.sql`;
   const candidates = [
-    path.join(process.cwd(), "supabase", "migrations", "0001_init.sql"),
-    path.join(process.cwd(), ".next", "server", "supabase", "migrations", "0001_init.sql"),
+    path.join(process.cwd(), "supabase", "migrations", fileName),
+    path.join(process.cwd(), ".next", "server", "supabase", "migrations", fileName),
   ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) return candidate;
@@ -52,15 +53,16 @@ async function applySchema(db: Tx) {
       applied_at timestamptz not null default now()
     );
   `);
-  const applied = await db.query("select name from schema_migrations where name = $1", [MIGRATION_NAME]);
-  if (applied.rows.length > 0) return;
-  // Advisory lock serialises concurrent first requests across server instances.
+  // Advisory lock serialises migrations across server instances. Each migration
+  // is idempotent, so the loop remains safe on engines without advisory locks.
   await db.exec(`select pg_advisory_lock(${SCHEMA_LOCK_KEY})`).catch(() => undefined);
   try {
-    const again = await db.query("select name from schema_migrations where name = $1", [MIGRATION_NAME]);
-    if (again.rows.length > 0) return;
-    await db.exec(fs.readFileSync(schemaPath(), "utf8"));
-    await db.query("insert into schema_migrations (name) values ($1) on conflict do nothing", [MIGRATION_NAME]);
+    for (const name of MIGRATION_NAMES) {
+      const applied = await db.query("select name from schema_migrations where name = $1", [name]);
+      if (applied.rows.length > 0) continue;
+      await db.exec(fs.readFileSync(schemaPath(name), "utf8"));
+      await db.query("insert into schema_migrations (name) values ($1) on conflict do nothing", [name]);
+    }
   } finally {
     await db.exec(`select pg_advisory_unlock(${SCHEMA_LOCK_KEY})`).catch(() => undefined);
   }

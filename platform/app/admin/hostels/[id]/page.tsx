@@ -86,7 +86,7 @@ export default async function AdminHostelPage({ params }: { params: Promise<{ id
                 {photos.map((photo) => (
                   <li key={photo.id} className="border border-line">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/api/hostels/photo/${photo.id}`} alt={photo.caption ?? ""} className="aspect-[4/3] w-full object-cover" />
+                    <img src={`/api/hostels/photo/${photo.id}?v=2`} alt={photo.caption ?? ""} className="aspect-[4/3] w-full object-cover" />
                     {photo.caption && <p className="px-1.5 py-1 text-[11px] text-ink-500">{photo.caption}</p>}
                   </li>
                 ))}

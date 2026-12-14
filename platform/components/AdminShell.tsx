@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { currentUser, isStaff } from "@/lib/auth";
+import { currentUser, isStaff, pendingPasswordChangeUser } from "@/lib/auth";
 import { getBrand } from "@/lib/settings";
 import { Brand } from "./Brand";
 import { LogoutButton } from "./LogoutButton";
@@ -36,7 +36,12 @@ const SUPPORT_NAV = [
 ];
 
 export async function AdminShell({ children }: { children: React.ReactNode }) {
-  const [user, brand] = await Promise.all([currentUser(), getBrand()]);
+  const [user, pendingPasswordChange, brand] = await Promise.all([
+    currentUser(),
+    pendingPasswordChangeUser(),
+    getBrand(),
+  ]);
+  if (pendingPasswordChange) redirect("/change-password");
   if (!user) redirect("/admin/login?next=/admin");
   if (!isStaff(user)) redirect("/");
 

@@ -37,7 +37,11 @@ export function LoginForm({
         setPending(false);
         return;
       }
-      const target = next && next.startsWith("/") ? next : payload.redirect;
+      const target = payload.passwordChangeRequired
+        ? "/change-password"
+        : next && next.startsWith("/")
+          ? next
+          : payload.redirect;
       router.replace(target);
       router.refresh();
     } catch {

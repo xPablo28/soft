@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { currentUser } from "@/lib/auth";
+import { currentUser, pendingPasswordChangeUser } from "@/lib/auth";
 import { getBrand } from "@/lib/settings";
 import { Brand } from "./Brand";
 import { LogoutButton } from "./LogoutButton";
@@ -14,7 +14,12 @@ const NAV = [
 ];
 
 export async function AmbassadorShell({ children }: { children: React.ReactNode }) {
-  const [user, brand] = await Promise.all([currentUser(), getBrand()]);
+  const [user, pendingPasswordChange, brand] = await Promise.all([
+    currentUser(),
+    pendingPasswordChangeUser(),
+    getBrand(),
+  ]);
+  if (pendingPasswordChange) redirect("/change-password");
   if (!user) redirect("/login?next=/ambassador");
   if (user.role !== "ambassador" && user.role !== "admin") redirect("/");
 

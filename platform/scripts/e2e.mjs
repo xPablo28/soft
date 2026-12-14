@@ -15,7 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import pg from "pg";
-import { loadEnv, connectionString, APP_URL, root } from "./_shared.mjs";
+import { loadEnv, connectionString, APP_URL, root, hashPassword } from "./_shared.mjs";
 
 loadEnv();
 const BASE = APP_URL.replace(/\/$/, "");
@@ -23,6 +23,7 @@ const RUN = `e2e-${Date.now().toString(36)}-${Math.random().toString(36).slice(2
 const PASSWORD = "E2E-Passw0rd-2027";
 const RUN_FILE = path.join(root, ".data", "e2e-run.json");
 const CLEANUP = process.argv.includes("--cleanup");
+const PASSWORD_CHANGE_ONLY = process.argv.includes("--password-change-only");
 
 const results = [];
 
@@ -94,6 +95,63 @@ async function db() {
   return client;
 }
 
+async function testForcedPasswordChange(database) {
+  const email = `${RUN}-forced-admin@example.test`;
+  const permanentPassword = "E2E-Passw0rd-2027-Changed";
+  let userId = null;
+  let passed = false;
+  let detail = "";
+
+  try {
+    const inserted = await database.query(
+      `insert into users (role, full_name, email, password_hash, status, must_change_password)
+       values ('admin', 'Forced Password Test', $1, $2, 'active', true) returning id`,
+      [email, await hashPassword(PASSWORD)],
+    );
+    userId = inserted.rows[0].id;
+
+    const client = new Client("forced-password-change");
+    const login = await client.post("/api/auth/login", { email, password: PASSWORD });
+    const adminPage = await client.get("/admin");
+    const publicPage = await client.get("/");
+    const changePage = await client.get("/change-password");
+    const session = await client.get("/api/auth/session");
+    const invalidPassword = await client.post("/api/auth/password", {
+      newPassword: "12345678",
+      confirmPassword: "12345678",
+    });
+    const change = await client.post("/api/auth/password", {
+      newPassword: permanentPassword,
+      confirmPassword: permanentPassword,
+    });
+    const saved = await database.query("select must_change_password from users where id = $1", [userId]);
+    const adminAfterChange = await client.get("/admin");
+
+    passed =
+      login.status === 200 &&
+      login.json?.passwordChangeRequired === true &&
+      login.json?.redirect === "/change-password" &&
+      adminPage.status === 307 && adminPage.headers.get("location") === "/change-password" &&
+      publicPage.status === 307 && publicPage.headers.get("location") === "/change-password" &&
+      changePage.status === 200 &&
+      session.status === 401 &&
+      invalidPassword.status === 400 &&
+      change.status === 200 &&
+      saved.rows[0]?.must_change_password === false &&
+      adminAfterChange.status === 200;
+    detail = `login ${login.status}, gated admin/public ${adminPage.status}/${publicPage.status}, password change ${change.status}, admin after ${adminAfterChange.status}`;
+  } catch (error) {
+    detail = error instanceof Error ? error.message : String(error);
+  } finally {
+    if (userId) {
+      await database.query("delete from audit_logs where actor_id = $1 or entity_id = $2", [userId, userId]).catch(() => {});
+      await database.query("delete from users where id = $1", [userId]).catch(() => {});
+    }
+  }
+
+  record("Forced-reset admin must change password before protected access", passed, detail);
+}
+
 /** Uploads a tiny valid PNG as the hostel photograph. */
 const PNG_BYTES = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==",
@@ -105,6 +163,19 @@ async function uploadPhoto(client, hostelId) {
   form.set("photo", new Blob([PNG_BYTES], { type: "image/png" }), "hostel.png");
   form.set("caption", "Front of the hostel");
   return client.request("POST", `/api/hostels/${hostelId}/photos`, form);
+}
+
+async function replacePhoto(client, hostelId, photoId) {
+  const form = new FormData();
+  form.set("photo", new Blob([PNG_BYTES], { type: "image/png" }), "hostel-updated.png");
+  form.set("caption", "Updated hostel photograph");
+  return client.request("PATCH", `/api/hostels/${hostelId}/photos?photo=${photoId}`, form);
+}
+
+async function editPhotoCaption(client, hostelId, photoId) {
+  const form = new FormData();
+  form.set("caption", "Final updated hostel photograph");
+  return client.request("PATCH", `/api/hostels/${hostelId}/photos?photo=${photoId}`, form);
 }
 
 async function main() {
@@ -119,6 +190,12 @@ async function main() {
   if (health.status >= 500) throw new Error(`The app responded ${health.status} at ${BASE}. Start it with npm run dev.`);
 
   const database = await db();
+  await testForcedPasswordChange(database);
+  if (PASSWORD_CHANGE_ONLY) {
+    await database.end();
+    if (results.some((result) => !result.ok)) process.exitCode = 1;
+    return;
+  }
   const today = new Date();
   const iso = (date) => date.toISOString().slice(0, 10);
   const addDays = (date, days) => new Date(date.getTime() + days * 86_400_000);
@@ -216,10 +293,31 @@ async function main() {
       check_in_information: "Check in at the caretaker's office between 8am and 6pm.",
     });
     const photo = hostel.json?.hostel_id ? await uploadPhoto(manager, hostel.json.hostel_id) : null;
-    const photoId = photo?.json?.photo_id ?? null;
+    const originalPhotoId = photo?.json?.photo_id ?? null;
+    const firstPreview = originalPhotoId ? await manager.get(`/api/hostels/photo/${originalPhotoId}`) : null;
+    const replacement = originalPhotoId && hostel.json?.hostel_id
+      ? await replacePhoto(manager, hostel.json.hostel_id, originalPhotoId)
+      : null;
+    const photoId = replacement?.json?.photo_id ?? originalPhotoId;
+    const captionEdit = photoId && hostel.json?.hostel_id
+      ? await editPhotoCaption(manager, hostel.json.hostel_id, photoId)
+      : null;
     const photoPreview = photoId ? await manager.get(`/api/hostels/photo/${photoId}`) : null;
+    const oldPhotoPreview = originalPhotoId && originalPhotoId !== photoId
+      ? await manager.get(`/api/hostels/photo/${originalPhotoId}`)
+      : null;
     const anonymousDraftPhoto = photoId
       ? await new Client("anonymous-photo").get(`/api/hostels/photo/${photoId}`)
+      : null;
+    const unauthorizedPhotoEdit = photoId && hostel.json?.hostel_id
+      ? await new Client("anonymous-photo-edit").request(
+          "PATCH",
+          `/api/hostels/${hostel.json.hostel_id}/photos?photo=${photoId}`,
+          new FormData(),
+        )
+      : null;
+    const savedCaption = photoId
+      ? await database.query("select caption from hostel_photos where id = $1", [photoId])
       : null;
     const rooms = hostel.json?.hostel_id
       ? await manager.post(`/api/hostels/${hostel.json.hostel_id}/rooms`, {
@@ -240,11 +338,14 @@ async function main() {
     state.hostels.category = rooms?.json?.category_id ?? null;
     state.hostels.photo = photoId;
     record(
-      "4. Manager creates a hostel, uploads a photograph, adds rooms and submits it",
+      "4. Manager creates a hostel, replaces the photograph, edits its caption and submits it",
       response.status === 200 && hostel.status === 200 && photo?.status === 200 &&
+        firstPreview?.status === 200 && replacement?.status === 200 && photoId !== originalPhotoId &&
+        captionEdit?.status === 200 && savedCaption?.rows[0]?.caption === "Final updated hostel photograph" &&
         photoPreview?.status === 200 && photoPreview.headers.get("content-type") === "image/png" &&
-        anonymousDraftPhoto?.status === 404 && rooms?.status === 200 && submit?.status === 200,
-      `hostel ${hostel.status}, upload ${photo?.status}, manager preview ${photoPreview?.status}, anonymous draft ${anonymousDraftPhoto?.status}, rooms ${rooms?.status}, submit ${submit?.status}`,
+        oldPhotoPreview?.status === 404 && anonymousDraftPhoto?.status === 404 && unauthorizedPhotoEdit?.status === 403 &&
+        rooms?.status === 200 && submit?.status === 200,
+      `hostel ${hostel.status}, upload ${photo?.status}, replace ${replacement?.status}, caption ${captionEdit?.status}, manager preview ${photoPreview?.status}, anonymous preview/edit ${anonymousDraftPhoto?.status}/${unauthorizedPhotoEdit?.status}, rooms ${rooms?.status}, submit ${submit?.status}`,
     );
   }
 

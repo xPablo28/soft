@@ -167,8 +167,9 @@ first start; `npm run schema` applies it to an already-running database without 
 | Manager | `kwame@hostelghana.test` | `Manager-Passw0rd-2027` | `/manager` (Adom, Legon View, Tesano) |
 | Manager | `abena@hostelghana.test` | `Manager-Passw0rd-2027` | `/manager` (Kumasi Central, Madina Transit) |
 
-Five approved listings with photographs, room categories and prices ship with the development database
-so the directory, search and booking flow can be used end to end without creating a hostel first.
+The ordinary `npm run seed` command only creates the university and campus directory. To add five approved, bookable showcase hostels with JPEG photos to a local database, run `npm run seed:showcase` after `npm run seed`. It assigns three listings to Kwame Mensah and two to Abena Osei. If the two manager accounts are absent, pass a one-time password of at least 10 characters with `npm run seed:showcase -- --manager-password 'your-local-password'`. Existing listings and their photos are preserved on reruns so manager edits are not overwritten. The showcase script refuses non-loopback databases; these sample properties are development fixtures, not production inventory.
+
+Managers can replace a listing photo or edit its caption from **My hostels → Edit listing → Photographs**. Replacing an image creates a fresh photo URL to avoid stale browser caches.
 
 Sign-in is rate limited: six failed attempts lock an email for 15 minutes (`auth_throttle`). To clear a
 lock while developing, delete the matching `email:<address>` row.
@@ -180,8 +181,9 @@ Create more accounts with `npm run admin:create`, `manager:create`, `support:cre
 
 ```bash
 npm run typecheck
-npm run test:e2e              # 21 scenarios against a running app
-npm run test:e2e:cleanup      # remove the records the suite created
+npm run test:auth-password-change # focused mandatory first-login password-change check
+npm run test:e2e                 # full suite against a running app
+npm run test:e2e:cleanup         # remove the records the suite created
 ```
 
 The suite registers its own students and managers, drives real HTTP requests, and asserts every
@@ -216,12 +218,24 @@ harmless.
 
 ## Deploying to Vercel
 
-1. Create a PostgreSQL database (Supabase, Neon, RDS, …) and run `supabase/migrations/0001_init.sql`
-   against it. Row Level Security is enabled with no policies, so the public anon keys have no access;
+1. Create a PostgreSQL database (Supabase, Neon, RDS, …) and run the SQL files in
+   `supabase/migrations/` in numeric order, or let the application apply them on first request.
+   Row Level Security is enabled with no policies, so the public anon keys have no access;
    the server enforces authorisation.
 2. Set the environment variables below in the Vercel project (`platform` is the project root).
 3. Deploy, then open `/admin/login` and create the first administrator with
    `DATABASE_URL="postgresql://…" npm run admin:create -- --email you@example.org --password "…"`.
+
+### Reset an existing production admin password
+
+The old password cannot be recovered from its stored hash. To rotate it, use a private terminal linked to this Vercel project:
+
+```bash
+vercel env pull .env.production.local --environment=production
+npm run admin:reset -- --email admin@example.org --production --env-file .env.production.local
+```
+
+The command checks that the target is an active admin on a non-loopback database, requires typing `RESET PRODUCTION`, prompts for the new password twice without echoing it, revokes existing sessions, and writes an audit entry. It applies the idempotent password-change schema migration and marks the account as requiring a password change at first sign-in; protected pages and APIs stay blocked until a permanent password is saved. The temporary password must still meet the normal policy (at least eight characters, with a letter and a number), and the reset utility never accepts it as a command-line argument. Deploy the updated application before resetting so the first-login gate is active. Keep the pulled environment file out of Git and remove it after the reset. Do not send the database URL or either password in chat.
 
 | Variable | Purpose |
 | --- | --- |
@@ -244,5 +258,5 @@ app/            routes: marketing, auth, student, manager, admin, ambassador, AP
 components/     client and server components
 lib/            database, auth, payments, fulfilment, inventory, ledger, settings
 supabase/       the SQL schema
-scripts/        dev runner, PGlite server, seed, user creation, e2e suite
+scripts/        dev runner, PGlite server, seeds, account provisioning/reset, e2e suite
 ```

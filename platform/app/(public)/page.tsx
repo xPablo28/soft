@@ -253,7 +253,7 @@ export default async function HomePage() {
                     {hostel.photo_id ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={`/api/hostels/photo/${hostel.photo_id}`}
+                        src={`/api/hostels/photo/${hostel.photo_id}?v=2`}
                         alt={`${hostel.name} in ${hostel.area}`}
                         className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                         loading="lazy"

@@ -80,7 +80,7 @@ export function HeroScene({ photos, rooms }: { photos: ScenePhoto[]; rooms: numb
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/api/hostels/photo/${left.photoId}`}
+            src={`/api/hostels/photo/${left.photoId}?v=2`}
             alt=""
             className="aspect-[4/3] w-full object-cover"
             loading="lazy"
@@ -97,7 +97,7 @@ export function HeroScene({ photos, rooms }: { photos: ScenePhoto[]; rooms: numb
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/api/hostels/photo/${right.photoId}`}
+            src={`/api/hostels/photo/${right.photoId}?v=2`}
             alt=""
             className="aspect-[4/3] w-full object-cover"
             loading="lazy"
@@ -113,7 +113,7 @@ export function HeroScene({ photos, rooms }: { photos: ScenePhoto[]; rooms: numb
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`/api/hostels/photo/${front.photoId}`}
+          src={`/api/hostels/photo/${front.photoId}?v=2`}
           alt={`${front.name} in ${front.area}`}
           className="aspect-[4/3] w-full object-cover"
         />

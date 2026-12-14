@@ -52,6 +52,71 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   return NextResponse.json({ ok: true, photo_id: inserted?.id });
 }
 
+/** Replace a manager's image or edit its caption; replacements get a new ID to invalidate cached URLs. */
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  const user = await currentUser();
+  if (!user || user.role !== "manager") return NextResponse.json({ error: "Manager accounts only." }, { status: 403 });
+
+  const { id } = await context.params;
+  const hostel = await ownedHostel(id, user.id);
+  if (!hostel) return NextResponse.json({ error: "Hostel not found." }, { status: 404 });
+
+  const form = await request.formData().catch(() => null);
+  if (!form) return NextResponse.json({ error: "Invalid photograph update." }, { status: 400 });
+
+  const photoId = new URL(request.url).searchParams.get("photo") ?? "";
+  if (!/^[0-9a-f-]{36}$/i.test(photoId)) return NextResponse.json({ error: "Photograph not found." }, { status: 404 });
+
+  const photoValue = form.get("photo");
+  const file = photoValue instanceof File && photoValue.name ? photoValue : null;
+  const captionValue = form.get("caption");
+  const hasCaption = typeof captionValue === "string";
+  if (!file && !hasCaption) {
+    return NextResponse.json({ error: "Choose a replacement image or edit the caption." }, { status: 400 });
+  }
+
+  let mime: string | null = null;
+  let buffer: Buffer | null = null;
+  if (file) {
+    if (file.size > MAX_BYTES) return NextResponse.json({ error: "Photographs must be 4 MB or smaller." }, { status: 400 });
+    if (file.size === 0) return NextResponse.json({ error: "That file is empty." }, { status: 400 });
+    buffer = Buffer.from(await file.arrayBuffer());
+    mime = sniffImage(buffer);
+    if (!mime || !ALLOWED.has(mime)) {
+      return NextResponse.json({ error: "Upload a JPEG, PNG or WebP image." }, { status: 400 });
+    }
+  }
+
+  const caption = hasCaption ? String(captionValue).trim().slice(0, 160) || null : undefined;
+  let updated: { id: string } | null;
+  if (buffer && mime && hasCaption) {
+    updated = await queryOne<{ id: string }>(
+      `update hostel_photos set id = gen_random_uuid(), mime_type = $3, data = $4, caption = $5, byte_size = $6
+        where id = $1 and hostel_id = $2 returning id`,
+      [photoId, hostel.id, mime, buffer, caption, buffer.length],
+    );
+  } else if (buffer && mime) {
+    updated = await queryOne<{ id: string }>(
+      `update hostel_photos set id = gen_random_uuid(), mime_type = $3, data = $4, byte_size = $5
+        where id = $1 and hostel_id = $2 returning id`,
+      [photoId, hostel.id, mime, buffer, buffer.length],
+    );
+  } else {
+    updated = await queryOne<{ id: string }>(
+      `update hostel_photos set caption = $3 where id = $1 and hostel_id = $2 returning id`,
+      [photoId, hostel.id, caption],
+    );
+  }
+
+  if (!updated) return NextResponse.json({ error: "Photograph not found." }, { status: 404 });
+  await auditHostel(buffer ? "hostel.photo_replaced" : "hostel.photo_caption_updated", user.id, hostel.id, {
+    previous_photo_id: photoId,
+    photo_id: updated.id,
+    ...(buffer ? { bytes: buffer.length } : {}),
+  });
+  return NextResponse.json({ ok: true, photo_id: updated.id });
+}
+
 export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
   const user = await currentUser();
   if (!user || user.role !== "manager") return NextResponse.json({ error: "Manager accounts only." }, { status: 403 });

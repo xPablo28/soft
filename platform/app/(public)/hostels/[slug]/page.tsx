@@ -93,7 +93,7 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={`/api/hostels/photo/${photos[0].id}`}
+                  src={`/api/hostels/photo/${photos[0].id}?v=2`}
                   alt={`${hostel.name} — main photograph`}
                   className={`w-full border border-line object-cover ${photos.length > 1 ? "sm:col-span-2 sm:row-span-2 aspect-[4/3] sm:aspect-auto sm:h-full" : "aspect-[16/9]"}`}
                 />
@@ -101,7 +101,7 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     key={photo.id}
-                    src={`/api/hostels/photo/${photo.id}`}
+                    src={`/api/hostels/photo/${photo.id}?v=2`}
                     alt={photo.caption ?? `${hostel.name} photograph`}
                     className="aspect-[4/3] w-full border border-line object-cover"
                   />
