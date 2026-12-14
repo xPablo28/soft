@@ -1,0 +1,19 @@
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Local research database and generated data
+.data/
+ops-local/
+.env
+.env*.local
+
+# Screenshots produced by the visual check script
+screens/
+
+# Generated copy of the schema (see scripts/copy-schema.mjs)
+lib/schema.sql
