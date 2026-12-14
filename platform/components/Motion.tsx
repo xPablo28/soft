@@ -27,25 +27,31 @@ export function Motion() {
     const root = document.documentElement;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-    if (reduced.matches) return;
+    if (reduced.matches) {
+      root.classList.remove("js-reveal");
+      return;
+    }
 
     root.classList.add("js-reveal");
 
     // ---- Reveal on scroll ---------------------------------------------------
-    const reveal = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          (entry.target as HTMLElement).dataset.shown = "true";
-          reveal.unobserve(entry.target);
-        }
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
-    );
+    const reveal = typeof IntersectionObserver === "undefined"
+      ? null
+      : new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              (entry.target as HTMLElement).dataset.shown = "true";
+              reveal?.unobserve(entry.target);
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0 },
+        );
 
     const watch = () => {
       for (const element of document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-shown])")) {
-        reveal.observe(element);
+        if (reveal) reveal.observe(element);
+        else element.dataset.shown = "true";
       }
     };
     // (scroll targets are collected once below; the App Router re-runs this
@@ -62,8 +68,9 @@ export function Motion() {
       frame = 0;
       if (!current) return;
       const rect = current.getBoundingClientRect();
-      const ratioX = (pointerX - rect.left) / rect.width - 0.5;
-      const ratioY = (pointerY - rect.top) / rect.height - 0.5;
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const ratioX = Math.min(0.5, Math.max(-0.5, (pointerX - rect.left) / rect.width - 0.5));
+      const ratioY = Math.min(0.5, Math.max(-0.5, (pointerY - rect.top) / rect.height - 0.5));
       const max = Number(current.dataset.tiltStrength ?? 7);
       // Rotating away from the pointer on Y and towards it on X reads as a
       // surface leaning back, which is the effect people expect from a card.
@@ -175,7 +182,7 @@ export function Motion() {
     window.addEventListener("resize", scheduleScroll);
 
     return () => {
-      reveal.disconnect();
+      reveal?.disconnect();
       observer.disconnect();
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerleave", onPointerLeave);

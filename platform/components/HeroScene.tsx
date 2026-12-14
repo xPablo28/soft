@@ -26,7 +26,7 @@ export function HeroScene({ photos, rooms }: { photos: ScenePhoto[]; rooms: numb
   }
 
   return (
-    <article className="home-featured-card">
+    <article className="home-featured-card tilt" data-tilt data-tilt-strength="4">
       <Link href={`/hostels/${featured.slug}`} className="home-featured-photo-link">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

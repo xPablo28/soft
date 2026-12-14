@@ -71,7 +71,7 @@ export default async function HostelsPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <header className="border-b border-line pb-6">
+      <header className="border-b border-line pb-6 reveal" data-reveal="left">
         <p className={ui.label}>Hostel directory</p>
         <h1 className={`${ui.h1} mt-1`}>
           {selectedUniversity ? `Hostels near ${selectedUniversity.name}` : "Verified student hostels"}
@@ -84,16 +84,18 @@ export default async function HostelsPage({ searchParams }: { searchParams: Prom
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-20 lg:self-start">
-          <HostelFilters
-            universities={universities}
-            campuses={campuses}
-            areas={areas}
-            facilities={[...FACILITY_OPTIONS]}
-          />
+          <div className="reveal" data-reveal="left">
+            <HostelFilters
+              universities={universities}
+              campuses={campuses}
+              areas={areas}
+              facilities={[...FACILITY_OPTIONS]}
+            />
+          </div>
         </aside>
 
         <section>
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 reveal" data-reveal="right">
             <p className="text-sm text-ink-700">
               <span className="font-semibold text-ink-950">{hostels.length}</span>{" "}
               {hostels.length === 1 ? "hostel" : "hostels"}
@@ -122,7 +124,7 @@ export default async function HostelsPage({ searchParams }: { searchParams: Prom
           </div>
 
           {hostels.length === 0 ? (
-            <div className="mt-4 border border-dashed border-line-strong bg-surface px-5 py-12 text-center">
+            <div className="mt-4 border border-dashed border-line-strong bg-surface px-5 py-12 text-center reveal" data-reveal>
               <p className="text-sm font-semibold text-ink-900">No hostels match these filters</p>
               <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-ink-600">
                 Try removing a filter or widening the price range. New hostels appear as managers publish them and
@@ -135,12 +137,14 @@ export default async function HostelsPage({ searchParams }: { searchParams: Prom
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {hostels.map((hostel) => (
-                <HostelCardView key={hostel.id} hostel={hostel} />
+                <div key={hostel.id} className="hostel-result-reveal reveal" data-reveal>
+                  <HostelCardView hostel={hostel} />
+                </div>
               ))}
             </div>
           )}
 
-          <div className="mt-8 border border-line bg-surface p-5">
+          <div className="mt-8 border border-line bg-surface p-5 reveal" data-reveal>
             <h2 className={ui.h3}>How reservations work</h2>
             <p className={`${ui.body} mt-1.5`}>
               A reservation holds a room near your chosen university for 1 week (GH₵100), 2 weeks (GH₵150) or

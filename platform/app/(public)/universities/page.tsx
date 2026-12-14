@@ -46,17 +46,19 @@ export default async function UniversitiesPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <PageHeader
-        eyebrow="Directory"
-        title="Universities and campuses"
-        description="Campuses are directory entries used to show students hostels nearby. A listing here is not an institutional partnership."
-      />
+      <div className="reveal" data-reveal="left">
+        <PageHeader
+          eyebrow="Directory"
+          title="Universities and campuses"
+          description="Campuses are directory entries used to show students hostels nearby. A listing here is not an institutional partnership."
+        />
+      </div>
 
-      <div className="mt-6 space-y-6">
+      <div className="mt-6 space-y-6 university-directory-grid">
         {universities.map((university) => {
           const own = campuses.filter((campus) => campus.university_id === university.id);
           return (
-            <section key={university.id} className={ui.card}>
+            <section key={university.id} className={`${ui.card} reveal`} data-reveal>
               <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
                 <div>
                   <div className="flex flex-wrap items-baseline gap-2">

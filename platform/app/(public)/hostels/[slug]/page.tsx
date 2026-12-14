@@ -61,7 +61,7 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex flex-wrap items-start justify-between gap-2 reveal" data-reveal="left">
             <div>
               <h1 className={ui.h1}>{hostel.name}</h1>
               <p className={`${ui.body} mt-1`}>
@@ -88,7 +88,7 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
           )}
 
           {/* Gallery: one perspective plane, leaning back a couple of degrees. */}
-          <div className="stage mt-4">
+          <div className="stage mt-4 reveal" data-reveal>
             {photos.length === 0 ? (
               <div className="flex aspect-[16/9] w-full items-center justify-center border border-line bg-surface text-sm text-ink-500">
                 The manager has not added photographs yet.
@@ -118,13 +118,13 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
             )}
           </div>
 
-          <section className="mt-6 border-t border-line pt-5">
+          <section className="mt-6 border-t border-line pt-5 reveal" data-reveal>
             <h2 className={ui.h2}>About this hostel</h2>
             <p className={`${ui.body} mt-2 whitespace-pre-line`}>{hostel.description ?? "The manager has not added a description yet."}</p>
           </section>
 
           {amenities.length > 0 && (
-            <section className="mt-6 border-t border-line pt-5">
+            <section className="mt-6 border-t border-line pt-5 reveal" data-reveal>
               <h2 className={ui.h2}>Facilities</h2>
               <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {amenities.map((facility) => (
@@ -137,7 +137,7 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
             </section>
           )}
 
-          <section className="mt-6 border-t border-line pt-5">
+          <section className="mt-6 border-t border-line pt-5 reveal" data-reveal>
             <h2 className={ui.h2}>Rooms and prices</h2>
             <p className={`${ui.body} mt-1`}>
               Prices are set by the hostel manager and include the room only. Confirm what is included in the room
@@ -180,7 +180,7 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
             )}
           </section>
 
-          <section className="mt-6 border-t border-line pt-5">
+          <section className="mt-6 border-t border-line pt-5 reveal" data-reveal>
             <h2 className={ui.h2}>Security</h2>
             <p className={`${ui.body} mt-2`}>
               {hostel.security_information ??
@@ -188,7 +188,7 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
             </p>
           </section>
 
-          <section className="mt-6 border-t border-line pt-5">
+          <section className="mt-6 border-t border-line pt-5 reveal" data-reveal>
             <h2 className={ui.h2}>Location</h2>
             <p className={`${ui.body} mt-2`}>
               {hostel.address ?? `${hostel.area}, ${hostel.city}`}. The exact room and access instructions are shared
@@ -215,7 +215,7 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
           </section>
 
           {(hostel.house_rules || hostel.check_in_information) && (
-            <section className="mt-6 border-t border-line pt-5">
+            <section className="mt-6 border-t border-line pt-5 reveal" data-reveal>
               <h2 className={ui.h2}>House rules and check-in</h2>
               {hostel.house_rules && <p className={`${ui.body} mt-2 whitespace-pre-line`}>{hostel.house_rules}</p>}
               {hostel.check_in_information && (
@@ -224,7 +224,7 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
             </section>
           )}
 
-          <section className="mt-6 border-t border-line pt-5">
+          <section className="mt-6 border-t border-line pt-5 reveal" data-reveal>
             <h2 className={ui.h2}>Reviews</h2>
             {reviews.length === 0 ? (
               <p className={`${ui.body} mt-2`}>
