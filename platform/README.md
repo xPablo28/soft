@@ -245,7 +245,7 @@ If the account does not exist in the verified production database, do not insert
 npm run admin:bootstrap -- --email admin@example.org --production --env-file .env.production.local
 ```
 
-Bootstrap refuses to replace any existing account, checks the `ADMIN_ALLOWED_EMAILS` allow-list when supplied, requires typing `CREATE PRODUCTION ADMIN`, asks for the administrator's full name, prompts for the temporary password twice without echoing it, applies the password-change migration, sets `must_change_password`, and records an audit entry. The first sign-in must choose a permanent password. Confirm the database URL points to the correct production database before running it.
+Bootstrap refuses to replace any existing account, checks the `ADMIN_ALLOWED_EMAILS` allow-list when its value is available locally, requires typing `CREATE PRODUCTION ADMIN`, asks for the administrator's full name, prompts for the temporary password twice without echoing it, applies the password-change migration, sets `must_change_password`, and records an audit entry. If Vercel redacts that allow-list, verify privately in Vercel that the address is allowed. The first sign-in must choose a permanent password. Confirm the database URL points to the correct production database before running it.
 
 | Variable | Purpose |
 | --- | --- |

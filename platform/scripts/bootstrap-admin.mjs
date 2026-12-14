@@ -107,10 +107,13 @@ async function main() {
   if (envFile) loadEnvFile(envFile);
   loadEnv();
 
-  const allowed = process.env.ADMIN_ALLOWED_EMAILS?.split(",")
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
-  if (allowed?.length && !allowed.includes(email)) {
+  const allowListValue = process.env.ADMIN_ALLOWED_EMAILS?.trim();
+  const allowed = allowListValue && allowListValue !== "[SENSITIVE]"
+    ? allowListValue.split(",").map((value) => value.trim().toLowerCase()).filter(Boolean)
+    : null;
+  if (allowListValue === "[SENSITIVE]") {
+    console.warn("ADMIN_ALLOWED_EMAILS was redacted by Vercel; privately verify that this address is on the production allow-list.");
+  } else if (allowed?.length && !allowed.includes(email)) {
     throw new Error("ADMIN_ALLOWED_EMAILS is configured without this address; update the production allow-list before provisioning.");
   }
 
