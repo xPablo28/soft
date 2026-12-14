@@ -228,14 +228,24 @@ harmless.
 
 ### Reset an existing production admin password
 
-The old password cannot be recovered from its stored hash. To rotate it, use a private terminal linked to this Vercel project:
+The old password cannot be recovered from its stored hash. To rotate an existing admin password, use a private terminal linked to this Vercel project:
 
 ```bash
 vercel env pull .env.production.local --environment=production
 npm run admin:reset -- --email admin@example.org --production --env-file .env.production.local
 ```
 
-The command checks that the target is an active admin on a non-loopback database, requires typing `RESET PRODUCTION`, prompts for the new password twice without echoing it, revokes existing sessions, and writes an audit entry. It applies the idempotent password-change schema migration and marks the account as requiring a password change at first sign-in; protected pages and APIs stay blocked until a permanent password is saved. The temporary password must still meet the normal policy (at least eight characters, with a letter and a number), and the reset utility never accepts it as a command-line argument. Deploy the updated application before resetting so the first-login gate is active. Keep the pulled environment file out of Git and remove it after the reset. Do not send the database URL or either password in chat.
+Vercel may replace sensitive variables with the literal `[SENSITIVE]` when pulling them. Never run an admin command with that placeholder. If `DATABASE_URL` is redacted, obtain the PostgreSQL connection URL from the correct production branch in the database provider (for example, Neon) and put it into the local `.env.production.local` file without sharing it. Confirm it is the production database, not a development or preview branch.
+
+The reset command checks that the target is an active admin on a non-loopback database, requires typing `RESET PRODUCTION`, prompts for the new password twice without echoing it, revokes existing sessions, and writes an audit entry. It applies the idempotent password-change schema migration and marks the account as requiring a password change at first sign-in; protected pages and APIs stay blocked until a permanent password is saved. The temporary password must meet the normal policy (at least eight characters, with a letter and a number), and the reset utility never accepts it as a command-line argument. Deploy the updated application before resetting so the first-login gate is active. Keep local environment files out of Git and remove them after the operation. Do not send the database URL or either password in chat.
+
+If the account does not exist in the verified production database, do not insert a row manually or use `admin:create` with a password argument. Use the hidden-prompt bootstrap command instead:
+
+```bash
+npm run admin:bootstrap -- --email admin@example.org --production --env-file .env.production.local
+```
+
+Bootstrap refuses to replace any existing account, checks the `ADMIN_ALLOWED_EMAILS` allow-list when supplied, requires typing `CREATE PRODUCTION ADMIN`, asks for the administrator's full name, prompts for the temporary password twice without echoing it, applies the password-change migration, sets `must_change_password`, and records an audit entry. The first sign-in must choose a permanent password. Confirm the database URL points to the correct production database before running it.
 
 | Variable | Purpose |
 | --- | --- |
