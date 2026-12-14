@@ -38,16 +38,20 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     booking_ref: string;
     hostel_name: string;
     manager_id: string;
+    hostel_is_demo: boolean;
     ambassador_id: string | null;
     accommodation_start: string;
   }>(
-    `select b.id, b.status, b.student_id, b.booking_ref, h.name as hostel_name, h.manager_id,
+    `select b.id, b.status, b.student_id, b.booking_ref, h.name as hostel_name, h.manager_id, h.is_demo as hostel_is_demo,
             b.ambassador_id, b.accommodation_start::text
        from bookings b join hostels h on h.id = b.hostel_id where b.id = $1`,
     [id],
   );
   if (!booking || booking.manager_id !== user.id) {
     return NextResponse.json({ error: "Booking not found." }, { status: 404 });
+  }
+  if (booking.hostel_is_demo) {
+    return NextResponse.json({ error: "Presentation-only demo bookings cannot be checked in or completed." }, { status: 409 });
   }
 
   if (action === "checked_in") {

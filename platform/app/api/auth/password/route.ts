@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   const user = await pendingPasswordChangeUser();
-  if (!user || user.role !== "admin") {
-    return NextResponse.json({ error: "Sign in with the temporary administrator password first." }, { status: 401 });
+  if (!user || !["admin", "manager"].includes(user.role)) {
+    return NextResponse.json({ error: "Sign in with your temporary account password first." }, { status: 401 });
   }
 
   let body: Record<string, unknown>;
@@ -33,9 +33,9 @@ export async function POST(request: Request) {
   const updated = await transaction(async (tx) => {
     const locked = await tx.query<{ id: string }>(
       `select id from users
-        where id = $1 and role = 'admin' and status = 'active' and must_change_password = true
+        where id = $1 and role = $2 and status = 'active' and must_change_password = true
         for update`,
-      [user.id],
+      [user.id, user.role],
     );
     if (locked.rows.length === 0) return false;
 
@@ -45,10 +45,11 @@ export async function POST(request: Request) {
         where id = $1`,
       [user.id, passwordHash],
     );
+    const action = user.role === "admin" ? "admin.password_changed" : "manager.password_changed";
     await tx.query(
       `insert into audit_logs (actor_id, actor_role, action, entity_type, entity_id, detail, ip_hash)
-       values ($1, 'admin', 'admin.password_changed', 'user', $4, $2::jsonb, $3)`,
-      [user.id, JSON.stringify({ method: "forced_first_login" }), ipHash, user.id],
+       values ($1, $2, $3, 'user', $4, $5::jsonb, $6)`,
+      [user.id, user.role, action, user.id, JSON.stringify({ method: "forced_first_login" }), ipHash],
     );
     return true;
   });

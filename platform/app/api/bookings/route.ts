@@ -66,11 +66,12 @@ export async function POST(request: Request) {
     hostel_id: string;
     hostel_name: string;
     hostel_status: string;
+    is_demo: boolean;
     manager_id: string;
     available_rooms: number;
   }>(
     `select rc.id, rc.name, rc.price_minor::text, rc.billing_period, rc.hostel_id, rc.available_rooms,
-            h.name as hostel_name, h.status as hostel_status, h.manager_id
+            h.name as hostel_name, h.status as hostel_status, h.is_demo, h.manager_id
        from room_categories rc join hostels h on h.id = rc.hostel_id
       where rc.id = $1 and rc.is_active`,
     [categoryId],
@@ -96,6 +97,8 @@ export async function POST(request: Request) {
   const totalMinor = Number(category.price_minor);
 
   const created = await transaction(async (tx) => {
+    const lockedHostel = await tx.query<{ status: string }>("select status from hostels where id = $1 for update", [category.hostel_id]);
+    if (lockedHostel.rows[0]?.status !== "approved") return null;
     const room = await holdRoom(tx, category.id);
     if (!room) return null;
     const ref = await nextReference(tx, "booking");
@@ -129,7 +132,7 @@ export async function POST(request: Request) {
 
   if (!created) {
     return NextResponse.json(
-      { error: "No rooms are available in this category right now. Try another category or check again later." },
+      { error: "No bookable room is available in this category right now. The listing may have changed; try again or choose another category." },
       { status: 409 },
     );
   }
@@ -141,8 +144,9 @@ export async function POST(request: Request) {
       amountMinor: totalMinor,
       email: user.email,
       bookingId: created.id,
-      callbackUrl: `${appUrl(request)}/pay/return?payment=${"pending"}`,
+      callbackUrl: `${appUrl(request)}/pay/return?payment=pending`,
       metadata: { booking_ref: created.ref, hostel_id: category.hostel_id },
+      demo: category.is_demo,
     });
     await transaction(async (tx) => {
       await tx.query("update bookings set payment_id = $2 where id = $1", [created.id, payment.paymentId]);
@@ -150,9 +154,11 @@ export async function POST(request: Request) {
     });
     await notify({
       userId: user.id,
-      type: "booking_pending",
-      title: "Complete your booking payment",
-      body: `${created.ref} is reserved for 20 minutes while you pay ${category.hostel_name}.`,
+      type: category.is_demo ? "demo_booking_ready" : "booking_pending",
+      title: category.is_demo ? "Demo booking ready" : "Complete your booking payment",
+      body: category.is_demo
+        ? `${created.ref} is a presentation simulation for ${category.hostel_name}. No money is collected and no real room is reserved.`
+        : `${created.ref} is reserved for 20 minutes while you pay ${category.hostel_name}.`,
       link: `/student/bookings/${created.id}`,
     });
     await writeAudit({

@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "seed": "node scripts/seed.mjs",
     "seed:showcase": "node scripts/seed-showcase.mjs",
+    "seed:showcase:production": "node scripts/seed-showcase-production.mjs",
     "admin:create": "node scripts/create-user.mjs --role admin",
     "admin:reset": "node scripts/reset-admin-password.mjs",
     "admin:bootstrap": "node scripts/bootstrap-admin.mjs",
@@ -21,6 +22,7 @@
     "test:e2e": "node scripts/e2e.mjs",
     "test:e2e:cleanup": "node scripts/e2e.mjs --cleanup",
     "test:auth-password-change": "node scripts/e2e.mjs --password-change-only",
+    "test:e2e:demo": "node scripts/e2e.mjs --demo-only",
     "test:schema": "node scripts/test-schema.mjs",
     "schema": "node scripts/apply-schema.mjs"
   },

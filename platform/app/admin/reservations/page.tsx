@@ -29,12 +29,12 @@ export default async function AdminReservationsPage({ searchParams }: { searchPa
   const reservations = await query<{
     id: string; reservation_ref: string; status: string; package_code: string; start_date: string; expiry_date: string;
     amount_minor: string; manager_confirmation: string; compensation_status: string;
-    manager_compensation_minor: string; hostel_name: string; manager_name: string; student_name: string;
+    manager_compensation_minor: string; hostel_name: string; hostel_is_demo: boolean; manager_name: string; student_name: string;
     student_ref: string | null; created_at: string; extension_count: number;
   }>(
     `select r.id, r.reservation_ref, r.status, r.package_code, r.start_date::text, r.expiry_date::text,
             r.amount_minor::text, r.manager_confirmation, r.compensation_status,
-            r.manager_compensation_minor::text, h.name as hostel_name, mu.full_name as manager_name,
+            r.manager_compensation_minor::text, h.name as hostel_name, h.is_demo as hostel_is_demo, mu.full_name as manager_name,
             su.full_name as student_name, sp.student_ref, r.created_at, r.extension_count
        from reservations r
        join hostels h on h.id = r.hostel_id
@@ -88,13 +88,22 @@ export default async function AdminReservationsPage({ searchParams }: { searchPa
                 <tr key={reservation.id}>
                   <td className={ui.td}><span className="font-mono text-xs">{reservation.reservation_ref}</span></td>
                   <td className={ui.td}>{reservation.student_name}<span className="block font-mono text-[11px] text-ink-500">{reservation.student_ref ?? ""}</span></td>
-                  <td className={ui.td}>{reservation.hostel_name}<span className="block text-[11px] text-ink-500">{reservation.manager_name}</span></td>
+                  <td className={ui.td}>
+                    {reservation.hostel_name}
+                    {reservation.hostel_is_demo && <span className="ml-2"><Badge status="draft" label="DEMO" /></span>}
+                    <span className="block text-[11px] text-ink-500">{reservation.manager_name}</span>
+                  </td>
                   <td className={ui.td}>{PACKAGE_LABELS[reservation.package_code]}</td>
                   <td className={ui.td}>{formatDate(reservation.start_date)}<span className="block text-[11px] text-ink-500">to {formatDate(reservation.expiry_date)}</span></td>
-                  <td className={ui.td}>{formatMoney(Number(reservation.amount_minor))}</td>
+                  <td className={ui.td}>
+                    {formatMoney(Number(reservation.amount_minor))}
+                    {reservation.hostel_is_demo && <span className="block text-[11px] text-amber-ink">Illustrative — not paid</span>}
+                  </td>
                   {isAdmin && (
                     <td className={ui.td}>
-                      {Number(reservation.manager_compensation_minor) > 0 ? (
+                      {reservation.hostel_is_demo ? (
+                        <span className="text-ink-500">None — demo</span>
+                      ) : Number(reservation.manager_compensation_minor) > 0 ? (
                         <>
                           {formatMoney(Number(reservation.manager_compensation_minor))}
                           <span className="block text-[11px] text-ink-500">{reservation.compensation_status}</span>
@@ -107,7 +116,7 @@ export default async function AdminReservationsPage({ searchParams }: { searchPa
                   </td>
                   <td className={ui.td}>
                     <Badge status={reservation.status} label={RESERVATION_STATUS_LABELS[reservation.status] ?? reservation.status} />
-                    {reservation.status === "rejected" && <span className="mt-1 block text-[11px] font-medium text-danger-ink">Refund decision needed</span>}
+                    {reservation.status === "rejected" && <span className="mt-1 block text-[11px] font-medium text-danger-ink">{reservation.hostel_is_demo ? "No refund needed — demo" : "Refund decision needed"}</span>}
                     {reservation.extension_count > 0 && <span className="mt-1 block text-[11px] text-ink-500">{reservation.extension_count} extension(s)</span>}
                   </td>
                   <td className={ui.td}><Link href={`/admin/reservations/${reservation.id}`} className={ui.btnSmall}>Open</Link></td>

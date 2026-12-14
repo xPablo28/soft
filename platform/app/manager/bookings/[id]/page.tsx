@@ -18,12 +18,12 @@ export default async function ManagerBookingPage({ params }: { params: Promise<{
     total_minor: string; management_payout: string; commission_minor: string; room_number: string;
     check_in_code: string | null; created_at: string; confirmed_at: string | null; student_notes: string | null;
     hostel_name: string; category_name: string; occupancy: number; student_name: string; student_ref: string | null;
-    payment_ref: string | null; payment_status: string | null; payment_channel: string | null;
+    payment_ref: string | null; payment_status: string | null; payment_channel: string | null; hostel_is_demo: boolean;
   }>(
     `select b.id, b.booking_ref, b.status, b.accommodation_start::text, b.accommodation_end::text,
             b.total_minor::text, b.manager_payout_minor::text as management_payout, b.platform_commission_minor::text as commission_minor,
             b.room_number, b.check_in_code, b.created_at, b.confirmed_at, b.student_notes,
-            h.name as hostel_name, rc.name as category_name, rc.occupancy,
+            h.name as hostel_name, h.is_demo as hostel_is_demo, rc.name as category_name, rc.occupancy,
             u.full_name as student_name, sp.student_ref,
             p.transaction_ref as payment_ref, p.status as payment_status, p.channel as payment_channel
        from bookings b
@@ -46,6 +46,11 @@ export default async function ManagerBookingPage({ params }: { params: Promise<{
         description={`Booked ${formatDateTime(booking.created_at)}`}
         actions={<Badge status={booking.status} label={BOOKING_STATUS_LABELS[booking.status]} />}
       />
+      {booking.hostel_is_demo && (
+        <div role="note" className="border-2 border-amber-ink/30 bg-amber-bg px-4 py-3 text-sm leading-relaxed text-amber-ink">
+          <strong>DEMO RECORD — NO PAYMENT OR PAYOUT.</strong> This booking was simulated for a presentation; it does not reserve real accommodation.
+        </div>
+      )}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <section className={ui.card}>
           <h2 className={ui.h2}>Booking</h2>
@@ -56,9 +61,9 @@ export default async function ManagerBookingPage({ params }: { params: Promise<{
                 { label: "Room", value: booking.room_number ?? "—" },
                 { label: "Sleeps", value: String(booking.occupancy) },
                 { label: "Accommodation period", value: `${formatDate(booking.accommodation_start)} – ${formatDate(booking.accommodation_end)}` },
-                { label: "Student paid", value: formatMoney(Number(booking.total_minor)) },
-                { label: "Platform commission", value: formatMoney(Number(booking.commission_minor)) },
-                { label: "Payable to you", value: <span className="font-semibold">{formatMoney(Number(booking.management_payout))}</span> },
+                { label: booking.hostel_is_demo ? "Illustrative price — not paid" : "Student paid", value: formatMoney(Number(booking.total_minor)) },
+                { label: booking.hostel_is_demo ? "Demo commission" : "Platform commission", value: formatMoney(Number(booking.commission_minor)) },
+                { label: booking.hostel_is_demo ? "Manager payout — none" : "Payable to you", value: <span className="font-semibold">{formatMoney(Number(booking.management_payout))}</span> },
                 { label: "Payment", value: booking.payment_ref ? `${booking.payment_ref} · ${booking.payment_status} · ${booking.payment_channel ?? "—"}` : "—" },
                 { label: "Check-in code", value: <span className="font-mono">{booking.check_in_code ?? "—"}</span> },
                 { label: "Student notes", value: booking.student_notes ?? "—" },
@@ -67,7 +72,7 @@ export default async function ManagerBookingPage({ params }: { params: Promise<{
           </div>
         </section>
         <aside className="space-y-6">
-          {["confirmed", "checked_in", "completed"].includes(booking.status) && (
+          {!booking.hostel_is_demo && ["confirmed", "checked_in", "completed"].includes(booking.status) && (
             <CheckInPanel bookingId={booking.id} status={booking.status} />
           )}
           <section className={ui.card}>

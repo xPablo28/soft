@@ -35,6 +35,7 @@ export default async function ReservationDetail({ params }: { params: Promise<{ 
     hostel_id: string;
     hostel_name: string;
     hostel_slug: string;
+    hostel_is_demo: boolean;
     hostel_area: string;
     campus_name: string | null;
     university_name: string | null;
@@ -47,7 +48,7 @@ export default async function ReservationDetail({ params }: { params: Promise<{ 
     `select r.id, r.reservation_ref, r.status, r.package_code, r.package_days, r.amount_minor::text,
             r.start_date::text, r.expiry_date::text, r.manager_confirmation, r.manager_rejection_reason,
             r.allocation_type, r.allocated_room_number, r.extension_count, r.created_at,
-            h.id as hostel_id, h.name as hostel_name, h.slug as hostel_slug, h.area as hostel_area,
+            h.id as hostel_id, h.name as hostel_name, h.slug as hostel_slug, h.area as hostel_area, h.is_demo as hostel_is_demo,
             c.name as campus_name, u.name as university_name,
             rc.name as category_name, rc.occupancy as category_occupancy,
             hm.business_name as manager_business,
@@ -87,20 +88,30 @@ export default async function ReservationDetail({ params }: { params: Promise<{ 
   const daysLeft = Math.ceil((new Date(reservation.expiry_date).getTime() - Date.now()) / 86_400_000);
   const confirmed = reservation.manager_confirmation === "confirmed";
   const canExtend =
-    ["allocation_confirmed", "accommodation_ready", "active"].includes(reservation.status) && daysLeft > 0;
+    !reservation.hostel_is_demo &&
+    ["allocation_confirmed", "accommodation_ready", "active"].includes(reservation.status) &&
+    daysLeft > 0;
 
   if (reservation.status === "pending_payment" && reservation.payment_ref) {
     return (
       <div className="space-y-4">
         <Breadcrumbs items={[{ href: "/student", label: "Dashboard" }, { href: "/student/reservations", label: "Reservations" }, { label: reservation.reservation_ref }]} />
+        {reservation.hostel_is_demo && (
+          <div role="note" className="border-2 border-amber-ink/30 bg-amber-bg px-4 py-3 text-sm leading-relaxed text-amber-ink">
+            <strong>DEMO RECORD — NOT A REAL RESERVATION.</strong> No money was collected and no actual room is guaranteed.
+          </div>
+        )}
         <div className={ui.banner}>
-          <p className="font-semibold text-ink-950">Payment not completed</p>
+          <p className="font-semibold text-ink-950">
+            {reservation.hostel_is_demo ? "Demo checkout not completed" : "Payment not completed"}
+          </p>
           <p className="mt-1">
-            This reservation is waiting for the reservation fee. It is not visible to the hostel until payment is
-            verified.
+            {reservation.hostel_is_demo
+              ? "This is a presentation-only simulation. No fee has been collected and no real room is reserved."
+              : "This reservation is waiting for the reservation fee. It is not visible to the hostel until payment is verified."}
           </p>
           <Link href={`/pay/return?reference=${reservation.payment_ref}`} className={`${ui.btn} mt-3`}>
-            Check payment status
+            {reservation.hostel_is_demo ? "Return to demo checkout" : "Check payment status"}
           </Link>
         </div>
       </div>
@@ -123,6 +134,12 @@ export default async function ReservationDetail({ params }: { params: Promise<{ 
         actions={<Badge status={reservation.status} label={RESERVATION_STATUS_LABELS[reservation.status]} />}
       />
 
+      {reservation.hostel_is_demo && (
+        <div role="note" className="border-2 border-amber-ink/30 bg-amber-bg px-4 py-3 text-sm leading-relaxed text-amber-ink">
+          <strong>DEMO RECORD — NOT A REAL RESERVATION.</strong> No fee was collected; no real room, admission or accommodation is guaranteed.
+        </div>
+      )}
+
       {!confirmed && ["awaiting_manager"].includes(reservation.status) && (
         <div className="border border-amber-bg bg-amber-bg px-4 py-3 text-sm leading-relaxed text-amber-ink">
           <span className="font-semibold">Awaiting the hostel&apos;s confirmation.</span> The manager has been asked to
@@ -131,7 +148,7 @@ export default async function ReservationDetail({ params }: { params: Promise<{ 
         </div>
       )}
 
-      {daysLeft <= 7 && daysLeft > 0 && confirmed && (
+      {!reservation.hostel_is_demo && daysLeft <= 7 && daysLeft > 0 && confirmed && (
         <div className="border border-amber-bg bg-amber-bg px-4 py-3 text-sm text-amber-ink">
           <span className="font-semibold">
             Expires in {daysLeft} day{daysLeft === 1 ? "" : "s"}.
@@ -145,11 +162,9 @@ export default async function ReservationDetail({ params }: { params: Promise<{ 
           <p className="font-semibold">The hostel could not confirm this allocation.</p>
           {reservation.manager_rejection_reason && <p className="mt-1">{reservation.manager_rejection_reason}</p>}
           <p className="mt-1">
-            This case is reviewed by our team. The reservation fee is refunded where the hostel cannot honour the
-            reservation.{" "}
-            <Link href="/student/support" className="underline underline-offset-2">
-              Contact support
-            </Link>
+            {reservation.hostel_is_demo
+              ? "This is a presentation-only record. No fee was collected and no refund or accommodation is involved."
+              : <>This case is reviewed by our team. The reservation fee is refunded where the hostel cannot honour the reservation.{" "}<Link href="/student/support" className="underline underline-offset-2">Contact support</Link></>}
           </p>
         </div>
       )}
@@ -168,7 +183,7 @@ export default async function ReservationDetail({ params }: { params: Promise<{ 
                   { label: "Room category", value: `${reservation.category_name} · sleeps ${reservation.category_occupancy}` },
                   { label: "Allocated room", value: reservation.allocated_room_number ?? (confirmed ? "Room-category allocation" : "Not yet allocated") },
                   { label: "Package", value: `${PACKAGE_LABELS[reservation.package_code]} (${reservation.package_days} days)` },
-                  { label: "Amount paid", value: <span className="font-semibold">{formatMoney(Number(reservation.amount_minor))}</span> },
+                  { label: reservation.hostel_is_demo ? "Illustrative fee — not paid" : "Amount paid", value: <span className="font-semibold">{formatMoney(Number(reservation.amount_minor))}</span> },
                   { label: "Reservation start", value: formatDate(reservation.start_date) },
                   { label: "Expiry date", value: formatDate(reservation.expiry_date) },
                   { label: "Manager confirmation", value: confirmed ? `Confirmed ${formatDateTime(reservation.created_at)}` : "Pending" },
@@ -242,8 +257,9 @@ export default async function ReservationDetail({ params }: { params: Promise<{ 
           <section className={ui.card}>
             <h2 className={ui.h3}>If your university changes</h2>
             <p className={`${ui.body} mt-1.5`}>
-              Update your admission status in your profile, then open a support case. Our team applies the
-              reservation terms to your case, including a transfer or refund where the published policy allows it.
+              {reservation.hostel_is_demo
+                ? "This presentation record has no effect on your admission, accommodation or finances."
+                : "Update your admission status in your profile, then open a support case. Our team applies the reservation terms to your case, including a transfer or refund where the published policy allows it."}
             </p>
             <div className="mt-3 flex flex-col gap-2">
               <Link href="/student/profile" className={ui.btnSecondary}>Update admission status</Link>

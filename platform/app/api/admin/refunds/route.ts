@@ -35,19 +35,22 @@ export async function POST(request: Request) {
   }
 
   const payment = await queryOne<{
-    id: string; amount_minor: string; status: string; reservation_id: string | null; booking_id: string | null;
+    id: string; amount_minor: string; status: string; provider: string; reservation_id: string | null; booking_id: string | null;
   }>(
     suppliedPaymentId
-      ? "select id, amount_minor, status, reservation_id, booking_id from payments where id = $1"
+      ? "select id, amount_minor, status, provider, reservation_id, booking_id from payments where id = $1"
       : reservationId
-        ? "select id, amount_minor, status, reservation_id, booking_id from payments where reservation_id = $1 order by created_at desc limit 1"
-        : "select id, amount_minor, status, reservation_id, booking_id from payments where booking_id = $1 order by created_at desc limit 1",
+        ? "select id, amount_minor, status, provider, reservation_id, booking_id from payments where reservation_id = $1 order by created_at desc limit 1"
+        : "select id, amount_minor, status, provider, reservation_id, booking_id from payments where booking_id = $1 order by created_at desc limit 1",
     [suppliedPaymentId ?? reservationId ?? bookingId],
   );
   if (!payment) return NextResponse.json({ error: "No payment is attached to that record." }, { status: 404 });
   // Trust the stored links over anything the browser could send.
   reservationId = payment.reservation_id;
   bookingId = payment.booking_id;
+  if (payment.provider === "demo") {
+    return NextResponse.json({ error: "Presentation-only demo checkouts are not payments and cannot be refunded." }, { status: 409 });
+  }
   if (payment.status !== "paid") {
     return NextResponse.json({ error: "Only a paid transaction can be refunded." }, { status: 409 });
   }

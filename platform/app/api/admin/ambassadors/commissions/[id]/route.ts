@@ -26,9 +26,20 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const reference = typeof body.reference === "string" ? body.reference.trim().slice(0, 120) : "";
 
   const commission = await queryOne<{
-    id: string; ambassador_id: string; status: string; amount_minor: string; commission_ref: string; booking_id: string;
-  }>("select id, ambassador_id, status, amount_minor::text, commission_ref, booking_id from ambassador_commissions where id = $1", [id]);
+    id: string; ambassador_id: string; status: string; amount_minor: string; commission_ref: string; booking_id: string; hostel_is_demo: boolean;
+  }>(
+    `select ac.id, ac.ambassador_id, ac.status, ac.amount_minor::text, ac.commission_ref, ac.booking_id,
+            h.is_demo as hostel_is_demo
+       from ambassador_commissions ac
+       join bookings b on b.id = ac.booking_id
+       join hostels h on h.id = b.hostel_id
+      where ac.id = $1`,
+    [id],
+  );
   if (!commission) return NextResponse.json({ error: "Commission not found." }, { status: 404 });
+  if (commission.hostel_is_demo) {
+    return NextResponse.json({ error: "Presentation-only bookings cannot create ambassador payouts." }, { status: 409 });
+  }
 
   if (action === "approve") {
     if (commission.status !== "pending") {

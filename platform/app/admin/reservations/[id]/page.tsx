@@ -27,6 +27,7 @@ export default async function AdminReservationPage({ params }: { params: Promise
     student_name: string; student_email: string; student_phone: string | null; student_ref: string | null;
     hostel_name: string; hostel_id: string; manager_name: string; manager_email: string;
     category_name: string; payment_ref: string | null; payment_status: string | null; payment_id: string | null;
+    hostel_is_demo: boolean;
   }>(
     `select r.id, r.reservation_ref, r.status, r.package_code, r.package_days, r.amount_minor::text,
             r.platform_share_minor::text, r.manager_compensation_minor::text, r.compensation_status,
@@ -34,7 +35,7 @@ export default async function AdminReservationPage({ params }: { params: Promise
             r.manager_rejection_reason, r.allocation_type, r.allocated_room_number, r.manager_confirmed_at,
             r.extension_count, r.admission_status_at_reservation,
             su.full_name as student_name, su.email as student_email, su.phone as student_phone, sp.student_ref,
-            h.name as hostel_name, h.id as hostel_id, mu.full_name as manager_name, mu.email as manager_email,
+            h.name as hostel_name, h.id as hostel_id, h.is_demo as hostel_is_demo, mu.full_name as manager_name, mu.email as manager_email,
             rc.name as category_name, p.transaction_ref as payment_ref, p.status as payment_status, p.id as payment_id
        from reservations r
        join hostels h on h.id = r.hostel_id
@@ -72,12 +73,23 @@ export default async function AdminReservationPage({ params }: { params: Promise
         description={`${PACKAGE_LABELS[reservation.package_code]} · created ${formatDateTime(reservation.created_at)}`}
         actions={<Badge status={reservation.status} label={RESERVATION_STATUS_LABELS[reservation.status] ?? reservation.status} />}
       />
+      {reservation.hostel_is_demo && (
+        <div role="note" className="border-2 border-amber-ink/30 bg-amber-bg px-4 py-3 text-sm leading-relaxed text-amber-ink">
+          <strong>DEMO RECORD — NOT PAID.</strong> This reservation is a presentation simulation. It created no revenue, compensation, refund obligation or real accommodation commitment.
+        </div>
+      )}
 
       {reservation.status === "rejected" && (
         <div className="border border-danger/30 bg-danger-bg px-4 py-3 text-sm text-danger-ink">
           <p className="font-semibold">This reservation was rejected by the hostel manager.</p>
           <p className="mt-1">{reservation.manager_rejection_reason ?? "No reason recorded."}</p>
-          {isAdmin && <p className="mt-1 text-xs">Decide whether the student is refunded below. The student has been told the case is under review.</p>}
+          {isAdmin && (
+            <p className="mt-1 text-xs">
+              {reservation.hostel_is_demo
+                ? "This was a presentation-only rejection. No payment was taken, so no refund decision or accommodation action is due."
+                : "Decide whether the student is refunded below. The student has been told the case is under review."}
+            </p>
+          )}
         </div>
       )}
 
@@ -94,7 +106,7 @@ export default async function AdminReservationPage({ params }: { params: Promise
                   { label: "Admission status at reservation", value: reservation.admission_status_at_reservation?.replace(/_/g, " ") ?? "Not recorded" },
                   { label: "Package", value: `${PACKAGE_LABELS[reservation.package_code]} (${reservation.package_days} days)` },
                   { label: "Period", value: `${formatDate(reservation.start_date)} – ${formatDate(reservation.expiry_date)}` },
-                  { label: "Total paid", value: formatMoney(Number(reservation.amount_minor)) },
+                  { label: reservation.hostel_is_demo ? "Illustrative fee — not paid" : "Total paid", value: formatMoney(Number(reservation.amount_minor)) },
                   { label: "Payment", value: reservation.payment_ref ? `${reservation.payment_ref} · ${reservation.payment_status}` : "No payment" },
                   { label: "Manager decision", value: reservation.manager_confirmation },
                   { label: "Allocation", value: reservation.allocation_type ? `${reservation.allocation_type.replace(/_/g, " ")}${reservation.allocated_room_number ? ` · room ${reservation.allocated_room_number}` : ""}` : "Not decided" },
@@ -106,11 +118,11 @@ export default async function AdminReservationPage({ params }: { params: Promise
 
           {isAdmin && (
             <section className={ui.card}>
-              <h2 className={ui.h2}>Internal revenue split</h2>
+              <h2 className={ui.h2}>{reservation.hostel_is_demo ? "Demo amounts — no revenue" : "Internal revenue split"}</h2>
               <p className="mt-1 text-xs text-ink-500">Never shown to students or managers.</p>
               <dl className="mt-2 space-y-1.5 text-sm">
-                <div className="flex justify-between"><dt className="text-ink-500">Platform share</dt><dd>{formatMoney(Number(reservation.platform_share_minor))}</dd></div>
-                <div className="flex justify-between"><dt className="text-ink-500">Manager compensation</dt><dd>{formatMoney(Number(reservation.manager_compensation_minor))} <span className="text-xs text-ink-500">({reservation.compensation_status})</span></dd></div>
+                <div className="flex justify-between"><dt className="text-ink-500">{reservation.hostel_is_demo ? "Platform revenue — none" : "Platform share"}</dt><dd>{formatMoney(Number(reservation.platform_share_minor))}</dd></div>
+                <div className="flex justify-between"><dt className="text-ink-500">{reservation.hostel_is_demo ? "Manager compensation — none" : "Manager compensation"}</dt><dd>{formatMoney(Number(reservation.manager_compensation_minor))} <span className="text-xs text-ink-500">({reservation.compensation_status})</span></dd></div>
               </dl>
             </section>
           )}
@@ -152,6 +164,7 @@ export default async function AdminReservationPage({ params }: { params: Promise
             <ReservationAdminActions
               reservationId={reservation.id}
               status={reservation.status}
+              isDemo={reservation.hostel_is_demo}
               paymentId={reservation.payment_id}
               amountMinor={Number(reservation.amount_minor)}
               refunds={refunds.map((refund) => ({ ...refund, amount_minor: String(refund.amount_minor) }))}

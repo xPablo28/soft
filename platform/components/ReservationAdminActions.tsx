@@ -12,12 +12,14 @@ const REFUNDABLE = new Set(["awaiting_manager", "allocation_confirmed", "accommo
 export function ReservationAdminActions({
   reservationId,
   status,
+  isDemo = false,
   paymentId,
   amountMinor,
   refunds,
 }: {
   reservationId: string;
   status: string;
+  isDemo?: boolean;
   paymentId: string | null;
   amountMinor: number;
   refunds: Refund[];
@@ -29,6 +31,15 @@ export function ReservationAdminActions({
   const [pending, setPending] = useState(false);
 
   const openRefund = refunds.find((refund) => ["requested", "approved", "processing"].includes(refund.status));
+
+  if (isDemo) {
+    return (
+      <section className={ui.card}>
+        <h2 className={ui.h3}>Demo record</h2>
+        <p className={`${ui.body} mt-1`}>This reservation was simulated for presentation only. No fee was collected, so there is nothing to refund or compensate.</p>
+      </section>
+    );
+  }
 
   async function refund() {
     if (reason.trim().length < 10) {

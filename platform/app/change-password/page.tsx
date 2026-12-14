@@ -40,7 +40,7 @@ export default async function ChangePasswordPage() {
           </p>
           <h1 className="mt-2 text-xl font-semibold text-ink-950">Choose a new password</h1>
           <p className={`${ui.body} mt-2`}>
-            {user.full_name}, your temporary password worked. Set a private password to unlock your administrator account.
+            {user.full_name}, your temporary password worked. Set a private password to unlock your {user.role === "manager" ? "manager" : "administrator"} account.
           </p>
           <p className="mt-3 break-all text-sm text-ink-500">{user.email}</p>
           <div className="mt-6">
@@ -48,7 +48,7 @@ export default async function ChangePasswordPage() {
           </div>
         </section>
         <div className="mt-4 flex justify-end text-xs text-white/70">
-          <LogoutButton staff className="hover:text-white disabled:opacity-60" />
+          <LogoutButton className="hover:text-white disabled:opacity-60" />
         </div>
       </div>
     </main>

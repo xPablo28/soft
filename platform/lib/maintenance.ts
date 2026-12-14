@@ -189,8 +189,9 @@ export async function runMaintenance(): Promise<MaintenanceReport> {
     void completed;
     const earned = await tx.query<{ id: string; manager_id: string; amount_minor: string }>(
       `update manager_compensations mc set status = 'eligible', eligible_at = coalesce(eligible_at, now()), updated_at = now()
-        from reservations r
-        where mc.reservation_id = r.id and mc.status = 'pending' and r.manager_confirmation = 'confirmed'
+        from reservations r join hostels h on h.id = r.hostel_id
+        where mc.reservation_id = r.id and h.is_demo = false
+          and mc.status = 'pending' and r.manager_confirmation = 'confirmed'
           and r.expiry_date < current_date
         returning mc.id, mc.manager_id, mc.amount_minor::text`,
     );

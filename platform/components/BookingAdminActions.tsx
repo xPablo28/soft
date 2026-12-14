@@ -8,10 +8,12 @@ import { ui } from "@/lib/ui";
 export function BookingAdminActions({
   bookingId,
   status,
+  isDemo = false,
   refunds,
 }: {
   bookingId: string;
   status: string;
+  isDemo?: boolean;
   refunds: { id: string; refund_ref: string; amount_minor: string; status: string; created_at: string }[];
 }) {
   const router = useRouter();
@@ -20,6 +22,15 @@ export function BookingAdminActions({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const openRefund = refunds.find((refund) => ["requested", "approved", "processing"].includes(refund.status));
+
+  if (isDemo) {
+    return (
+      <section className={ui.card}>
+        <h2 className={ui.h3}>Demo record</h2>
+        <p className={`${ui.body} mt-1`}>This booking was simulated for presentation only. No payment was collected, so there is nothing to refund.</p>
+      </section>
+    );
+  }
 
   async function refund() {
     if (reason.trim().length < 10) {

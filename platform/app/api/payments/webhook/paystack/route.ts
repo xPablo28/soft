@@ -40,7 +40,7 @@ export async function POST(request: Request) {
   const reference = event.data?.reference ?? null;
 
   const payment = reference
-    ? await queryOne<{ id: string; status: string }>("select id, status from payments where transaction_ref = $1", [
+    ? await queryOne<{ id: string; status: string }>("select id, status from payments where transaction_ref = $1 and provider = 'paystack'", [
         reference,
       ])
     : null;

@@ -24,6 +24,7 @@ const PASSWORD = "E2E-Passw0rd-2027";
 const RUN_FILE = path.join(root, ".data", "e2e-run.json");
 const CLEANUP = process.argv.includes("--cleanup");
 const PASSWORD_CHANGE_ONLY = process.argv.includes("--password-change-only");
+const DEMO_ONLY = process.argv.includes("--demo-only");
 
 const results = [];
 
@@ -152,6 +153,297 @@ async function testForcedPasswordChange(database) {
   record("Forced-reset admin must change password before protected access", passed, detail);
 }
 
+async function testForcedManagerPasswordChange(database) {
+  const email = `${RUN}-forced-manager@example.test`;
+  const permanentPassword = "E2E-Passw0rd-2027-Manager";
+  let userId = null;
+  let passed = false;
+  let detail = "";
+
+  try {
+    const inserted = await database.query(
+      `insert into users (role, full_name, email, password_hash, status, must_change_password)
+       values ('manager', 'Forced Password Manager Test', $1, $2, 'active', true) returning id`,
+      [email, await hashPassword(PASSWORD)],
+    );
+    userId = inserted.rows[0].id;
+    await database.query("insert into hostel_managers (user_id, business_name) values ($1, $2)", [userId, "Forced Password Manager Test"]);
+
+    const client = new Client("forced-manager-password-change");
+    const login = await client.post("/api/auth/login", { email, password: PASSWORD });
+    const managerPage = await client.get("/manager");
+    const changePage = await client.get("/change-password");
+    const change = await client.post("/api/auth/password", {
+      newPassword: permanentPassword,
+      confirmPassword: permanentPassword,
+    });
+    const saved = await database.query("select must_change_password from users where id = $1", [userId]);
+    const managerAfterChange = await client.get("/manager");
+
+    passed =
+      login.status === 200 &&
+      login.json?.passwordChangeRequired === true &&
+      login.json?.redirect === "/change-password" &&
+      managerPage.status === 307 && managerPage.headers.get("location") === "/change-password" &&
+      changePage.status === 200 &&
+      change.status === 200 &&
+      change.json?.redirect === "/manager" &&
+      saved.rows[0]?.must_change_password === false &&
+      managerAfterChange.status === 200;
+    detail = `login ${login.status}, gated manager ${managerPage.status}, password change ${change.status}, manager after ${managerAfterChange.status}`;
+  } catch (error) {
+    detail = error instanceof Error ? error.message : String(error);
+  } finally {
+    if (userId) {
+      await database.query("delete from audit_logs where actor_id = $1 or entity_id = $2", [userId, userId]).catch(() => {});
+      await database.query("delete from hostel_managers where user_id = $1", [userId]).catch(() => {});
+      await database.query("delete from users where id = $1", [userId]).catch(() => {});
+    }
+  }
+
+  record("Forced-reset showcase manager can set a permanent password", passed, detail);
+}
+
+async function testDemoShowcaseFlow(database) {
+  const studentEmail = `${RUN}-demo-student@example.test`;
+  const managerEmail = `${RUN}-demo-manager@example.test`;
+  const adminEmail = `${RUN}-demo-admin@example.test`;
+  const hostelSlug = `${RUN}-demo-hostel`;
+  let studentId = null;
+  let managerId = null;
+  let adminId = null;
+  let hostelId = null;
+  let categoryId = null;
+  let reservationId = null;
+  let paymentId = null;
+  let phase = "setup";
+
+  try {
+    const manager = await database.query(
+      `insert into users (role, full_name, email, password_hash, status, email_verified_at)
+       values ('manager', 'E2E Demo Manager', $1, $2, 'active', now()) returning id`,
+      [managerEmail, await hashPassword(PASSWORD)],
+    );
+    managerId = manager.rows[0].id;
+    await database.query(
+      "insert into hostel_managers (user_id, business_name) values ($1, 'E2E demo showcase manager')",
+      [managerId],
+    );
+    const admin = await database.query(
+      `insert into users (role, full_name, email, password_hash, status, email_verified_at)
+       values ('admin', 'E2E Demo Administrator', $1, $2, 'active', now()) returning id`,
+      [adminEmail, await hashPassword(PASSWORD)],
+    );
+    adminId = admin.rows[0].id;
+
+    const hostel = await database.query(
+      `insert into hostels (manager_id, name, slug, description, address, area, city, is_demo, status, verification_notes, reviewed_at, approved_at)
+       values ($1, 'E2E Presentation Hostel', $2, 'Temporary demo-only E2E listing.', '1 Test Road', 'Test Area', 'Accra', true, 'approved', 'DEMO: automated test fixture only.', now(), now())
+       returning id`,
+      [managerId, hostelSlug],
+    );
+    hostelId = hostel.rows[0].id;
+    const category = await database.query(
+      `insert into room_categories (hostel_id, name, occupancy, price_minor, total_rooms, available_rooms, reservation_slots)
+       values ($1, 'E2E demo room', 1, 120000, 1, 1, 1) returning id`,
+      [hostelId],
+    );
+    categoryId = category.rows[0].id;
+
+    const student = new Client("demo-student");
+    const registered = await register(student, "student", studentEmail, "E2E Demo Student", "024 555 0101");
+    const session = await student.get("/api/auth/session");
+    studentId = session.json?.user?.id ?? null;
+    if (registered.status !== 200 || !studentId) throw new Error(`Demo test student registration failed (${registered.status}).`);
+
+    const managerClient = new Client("demo-manager");
+    const managerLogin = await managerClient.post("/api/auth/login", { email: managerEmail, password: PASSWORD });
+    const adminClient = new Client("demo-admin");
+    const adminLogin = await adminClient.post("/api/auth/login", { email: adminEmail, password: PASSWORD });
+    if (managerLogin.status !== 200 || adminLogin.status !== 200) {
+      throw new Error(`Demo test accounts could not sign in (manager ${managerLogin.status}, admin ${adminLogin.status}).`);
+    }
+
+    phase = "checkout";
+    const startDate = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+    const created = await student.post("/api/reservations", {
+      room_category_id: categoryId,
+      package_code: "one_month",
+      start_date: startDate,
+      accepted_terms: true,
+    });
+    reservationId = created.json?.reservation_id ?? null;
+    paymentId = created.json?.payment_id ?? null;
+    const simulated = paymentId
+      ? await student.post("/api/payments/demo", { payment_id: paymentId, outcome: "success" })
+      : { status: 0, json: null, text: "reservation did not create payment" };
+    const verify = paymentId
+      ? await student.post("/api/payments/verify", { payment_id: paymentId })
+      : { status: 0, json: null, text: "reservation did not create payment" };
+    const saved = paymentId && reservationId
+      ? await database.query(
+          `select p.provider, p.status as payment_status, p.paid_at, r.status as reservation_status,
+                  r.platform_share_minor::text, r.manager_compensation_minor::text, r.compensation_status
+             from payments p join reservations r on r.id = p.reservation_id
+            where p.id = $1 and r.id = $2`,
+          [paymentId, reservationId],
+        )
+      : { rows: [] };
+    const studentTransactions = await student.get("/student/transactions");
+    const studentReservations = await student.get("/student/reservations");
+    const studentReservationDetail = reservationId
+      ? await student.get(`/student/reservations/${reservationId}`)
+      : { status: 0, text: "reservation missing" };
+    const publicListing = await new Client("demo-public-listing").get(`/hostels/${hostelSlug}`);
+
+    record(
+      "Demo checkout stays simulated and is visibly not paid in student history",
+      created.status === 200 && simulated.status === 200 && verify.status === 200 &&
+        verify.json?.status === "demo" && verify.json?.paid === false &&
+        saved.rows[0]?.provider === "demo" && saved.rows[0]?.payment_status === "demo" && saved.rows[0]?.paid_at === null &&
+        saved.rows[0]?.reservation_status === "awaiting_manager" && saved.rows[0]?.platform_share_minor === "0" &&
+        saved.rows[0]?.manager_compensation_minor === "0" && saved.rows[0]?.compensation_status === "void" &&
+        studentTransactions.status === 200 && studentTransactions.text.includes("Illustrative — not paid") &&
+        studentReservations.status === 200 && studentReservations.text.includes("DEMO") &&
+        studentReservationDetail.status === 200 && studentReservationDetail.text.includes("DEMO RECORD — NOT A REAL RESERVATION") &&
+        publicListing.status === 200 && /DEMO|presentation demo/i.test(publicListing.text),
+      `reservation ${created.status}, simulation ${simulated.status}, verify ${verify.json?.status ?? verify.status}, student history ${studentTransactions.status}`,
+    );
+
+    phase = "rejection";
+    const managerListBeforeReject = await managerClient.get("/manager/reservations");
+    const managerDetailBeforeReject = reservationId
+      ? await managerClient.get(`/manager/reservations/${reservationId}`)
+      : { status: 0, text: "reservation missing" };
+    const rejected = reservationId
+      ? await managerClient.post(`/api/manager/reservations/${reservationId}/reject`, {
+          reason: "E2E presentation rejection; no refund should be needed.",
+        })
+      : { status: 0, json: null, text: "reservation missing" };
+    const studentAfterReject = reservationId
+      ? await student.get(`/student/reservations/${reservationId}`)
+      : { status: 0, text: "reservation missing" };
+    const adminReservationList = await adminClient.get("/admin/reservations?status=rejected");
+    const adminReservationDetail = reservationId
+      ? await adminClient.get(`/admin/reservations/${reservationId}`)
+      : { status: 0, text: "reservation missing" };
+    const rejectionState = reservationId
+      ? await database.query(
+          `select status, manager_rejection_reason, platform_share_minor::text,
+                  manager_compensation_minor::text, compensation_status
+             from reservations where id = $1`,
+          [reservationId],
+        )
+      : { rows: [] };
+    const studentNotice = reservationId
+      ? await database.query(
+          "select type, title, body from notifications where user_id = $1 and link = $2 order by created_at desc limit 1",
+          [studentId, `/student/reservations/${reservationId}`],
+        )
+      : { rows: [] };
+    const adminNotice = reservationId
+      ? await database.query(
+          "select type, title, body from notifications where user_id = $1 and link = $2 order by created_at desc limit 1",
+          [adminId, `/admin/reservations/${reservationId}`],
+        )
+      : { rows: [] };
+
+    record(
+      "Demo rejection uses no-refund messaging for the student and administrators",
+      managerListBeforeReject.status === 200 && managerListBeforeReject.text.includes("DEMO") &&
+        managerDetailBeforeReject.status === 200 && managerDetailBeforeReject.text.includes("Simulate the allocation decision") &&
+        rejected.status === 200 && rejectionState.rows[0]?.status === "rejected" &&
+        rejectionState.rows[0]?.platform_share_minor === "0" && rejectionState.rows[0]?.manager_compensation_minor === "0" &&
+        rejectionState.rows[0]?.compensation_status === "void" && studentAfterReject.status === 200 &&
+        studentAfterReject.text.includes("No fee was collected and no refund or accommodation is involved") &&
+        adminReservationList.status === 200 && adminReservationList.text.includes("Illustrative — not paid") &&
+        adminReservationDetail.status === 200 && adminReservationDetail.text.includes("no refund decision or accommodation action is due") &&
+        studentNotice.rows[0]?.type === "demo_reservation_rejected" && /no refund is due/i.test(studentNotice.rows[0]?.body ?? "") &&
+        adminNotice.rows[0]?.type === "demo_reservation_rejected_admin" && /no payment or refund action is due/i.test(adminNotice.rows[0]?.body ?? ""),
+      `reject ${rejected.status}, student notice ${studentNotice.rows[0]?.type ?? "missing"}, admin notice ${adminNotice.rows[0]?.type ?? "missing"}`,
+    );
+
+    phase = "financial reporting";
+    const refundAttempt = paymentId
+      ? await adminClient.post("/api/admin/refunds", { payment_id: paymentId, reason: "E2E demo must never be refunded." })
+      : { status: 0, json: null, text: "payment missing" };
+    const today = new Date().toISOString().slice(0, 10);
+    const settlementAttempt = await adminClient.post("/api/admin/settlements", {
+      manager_id: managerId,
+      period_start: today,
+      period_end: today,
+    });
+    const managerSettlements = await managerClient.get("/api/manager/settlements");
+    const managerCompensations = await managerClient.get("/api/manager/compensations");
+    const managerCompensationPage = await managerClient.get("/manager/compensation");
+    const adminPaymentList = await adminClient.get("/admin/payments?status=demo");
+    const adminPaymentDetail = paymentId
+      ? await adminClient.get(`/admin/payments/${paymentId}`)
+      : { status: 0, text: "payment missing" };
+    const financePage = await adminClient.get("/admin/finance");
+    const financialRows = paymentId && reservationId
+      ? await database.query(
+          `select
+             (select count(*)::int from refunds where payment_id = $1) as refunds,
+             (select count(*)::int from manager_compensations where reservation_id = $2) as compensations,
+             (select count(*)::int from ledger_entries where payment_id = $1 or reservation_id = $2) as ledger_entries,
+             (select count(*)::int from ambassador_commissions where booking_id in
+               (select id from bookings where payment_id = $1)) as ambassador_commissions`,
+          [paymentId, reservationId],
+        )
+      : { rows: [] };
+
+    record(
+      "Demo rows cannot be refunded, compensated, settled or counted in payout reports",
+      refundAttempt.status === 409 && settlementAttempt.status === 409 &&
+        managerSettlements.status === 200 && managerSettlements.json?.totals?.gross_minor === 0 &&
+        managerSettlements.json?.totals?.commission_minor === 0 && managerSettlements.json?.totals?.net_minor === 0 &&
+        managerSettlements.json?.totals?.pending_minor === 0 && managerSettlements.json?.pending_bookings?.length === 0 &&
+        managerCompensations.status === 200 && managerCompensations.json?.payable_minor === 0 &&
+        managerCompensations.json?.compensations?.length === 0 && managerCompensationPage.status === 200 &&
+        adminPaymentList.status === 200 && adminPaymentList.text.includes("Illustrative — not paid") &&
+        adminPaymentDetail.status === 200 && adminPaymentDetail.text.includes("DEMO CHECKOUT — NOT PAID") &&
+        financePage.status === 200 && Number(financialRows.rows[0]?.refunds) === 0 &&
+        Number(financialRows.rows[0]?.compensations) === 0 && Number(financialRows.rows[0]?.ledger_entries) === 0 &&
+        Number(financialRows.rows[0]?.ambassador_commissions) === 0,
+      `refund ${refundAttempt.status}, settlement ${settlementAttempt.status}, manager payable ${managerSettlements.json?.totals?.pending_minor ?? "n/a"}, compensation ${managerCompensations.json?.payable_minor ?? "n/a"}`,
+    );
+  } catch (error) {
+    record(`Demo showcase flow (${phase})`, false, error instanceof Error ? error.message : String(error));
+  } finally {
+    const userIds = [studentId, managerId, adminId].filter(Boolean);
+    if (reservationId) {
+      await database.query("delete from notifications where link = $1 or link = $2", [
+        `/student/reservations/${reservationId}`,
+        `/admin/reservations/${reservationId}`,
+      ]).catch(() => {});
+      await database.query("delete from refunds where payment_id = $1", [paymentId]).catch(() => {});
+      await database.query("delete from payment_events where payment_id = $1", [paymentId]).catch(() => {});
+      await database.query("delete from ledger_entries where payment_id = $1 or reservation_id = $2", [paymentId, reservationId]).catch(() => {});
+      await database.query("delete from manager_compensations where reservation_id = $1", [reservationId]).catch(() => {});
+      await database.query("delete from payments where id = $1", [paymentId]).catch(() => {});
+      await database.query("delete from reservation_extensions where reservation_id = $1", [reservationId]).catch(() => {});
+      await database.query("delete from reservations where id = $1", [reservationId]).catch(() => {});
+    }
+    if (userIds.length > 0) {
+      await database.query("delete from notifications where user_id = any($1::uuid[])", [userIds]).catch(() => {});
+      await database.query("delete from audit_logs where actor_id = any($1::uuid[]) or entity_id = any($2::text[])", [userIds, userIds]).catch(() => {});
+      await database.query("delete from hostel_settlements where manager_id = any($1::uuid[])", [userIds]).catch(() => {});
+    }
+    if (categoryId) {
+      await database.query("delete from room_inventory where room_category_id = $1", [categoryId]).catch(() => {});
+      await database.query("delete from room_categories where id = $1", [categoryId]).catch(() => {});
+    }
+    if (hostelId) await database.query("delete from hostels where id = $1", [hostelId]).catch(() => {});
+    if (userIds.length > 0) {
+      await database.query("delete from hostel_managers where user_id = any($1::uuid[])", [userIds]).catch(() => {});
+      await database.query("delete from auth_sessions where user_id = any($1::uuid[])", [userIds]).catch(() => {});
+      await database.query("delete from student_profiles where user_id = any($1::uuid[])", [userIds]).catch(() => {});
+      await database.query("delete from users where id = any($1::uuid[])", [userIds]).catch(() => {});
+    }
+  }
+}
+
 /** Uploads a tiny valid PNG as the hostel photograph. */
 const PNG_BYTES = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==",
@@ -190,10 +482,23 @@ async function main() {
   if (health.status >= 500) throw new Error(`The app responded ${health.status} at ${BASE}. Start it with npm run dev.`);
 
   const database = await db();
-  await testForcedPasswordChange(database);
+  if (!DEMO_ONLY) {
+    await testForcedPasswordChange(database);
+    await testForcedManagerPasswordChange(database);
+  }
   if (PASSWORD_CHANGE_ONLY) {
     await database.end();
     if (results.some((result) => !result.ok)) process.exitCode = 1;
+    return;
+  }
+  if (DEMO_ONLY) {
+    await testDemoShowcaseFlow(database);
+    await database.end();
+    const passed = results.filter((result) => result.ok).length;
+    fs.mkdirSync(path.dirname(RUN_FILE), { recursive: true });
+    fs.writeFileSync(RUN_FILE, JSON.stringify({ run: RUN, createdAt: new Date().toISOString(), results }, null, 2));
+    console.log(`\n${passed}/${results.length} demo showcase scenarios passed.`);
+    if (passed !== results.length) process.exitCode = 1;
     return;
   }
   const today = new Date();

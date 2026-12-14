@@ -114,7 +114,10 @@ export default async function AdminFinancePage({ searchParams }: { searchParams:
                     </td>
                     <td className={ui.td}>{payment.student_name}<span className="block font-mono text-[11px] text-ink-500">{payment.student_ref ?? ""}</span></td>
                     <td className={ui.td}>{payment.purpose}</td>
-                    <td className={ui.td}>{formatMoney(Number(payment.amount_minor))}</td>
+                    <td className={ui.td}>
+                      {formatMoney(Number(payment.amount_minor))}
+                      {payment.provider === "demo" && <span className="block text-[11px] text-amber-ink">Illustrative — not paid</span>}
+                    </td>
                     <td className={ui.td}>{payment.provider}{payment.channel ? <span className="block text-[11px] text-ink-500">{payment.channel}</span> : null}</td>
                     <td className={ui.td}>{payment.status}{payment.failure_reason && <span className="block text-[11px] text-danger-ink">{payment.failure_reason}</span>}</td>
                     <td className={ui.td}>{payment.paid_at ? formatDateTime(payment.paid_at) : "—"}</td>

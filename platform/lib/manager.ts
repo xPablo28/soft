@@ -154,8 +154,12 @@ export async function managerBookings(managerId: string, limit = 20): Promise<Ma
 /** Manager compensation totals, split by status. Own records only. */
 export async function managerCompensationSummary(managerId: string) {
   const rows = await query<{ status: string; total: string; count: string }>(
-    `select status, coalesce(sum(amount_minor),0)::text as total, count(*)::text as count
-       from manager_compensations where manager_id = $1 group by status`,
+    `select mc.status, coalesce(sum(mc.amount_minor),0)::text as total, count(*)::text as count
+       from manager_compensations mc
+       join hostels h on h.id = mc.hostel_id
+       join reservations r on r.id = mc.reservation_id and r.hostel_id = h.id
+      where mc.manager_id = $1 and h.is_demo = false
+      group by mc.status`,
     [managerId],
   );
   return rows.map((row) => ({ status: row.status, total: Number(row.total), count: Number(row.count) }));

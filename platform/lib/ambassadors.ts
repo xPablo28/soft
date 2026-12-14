@@ -223,7 +223,9 @@ export async function ambassadorStats(ambassadorId: string): Promise<AmbassadorS
       `select ac.status, coalesce(sum(ac.amount_minor),0)::text as total, count(*)::text as count
          from ambassador_commissions ac
          join ambassadors a on a.user_id = ac.ambassador_id
-        where ac.ambassador_id = $1 group by ac.status`,
+         join bookings b on b.id = ac.booking_id
+         join hostels h on h.id = b.hostel_id
+        where ac.ambassador_id = $1 and h.is_demo = false group by ac.status`,
       [ambassadorId],
     ),
   ]);
@@ -250,12 +252,15 @@ export async function ambassadorReferrals(ambassadorId: string) {
     commission_minor: string;
   }>(
     `select r.id, sp.student_ref, u.full_name as student_name, r.signed_up_at,
-            (select count(*) from bookings b where b.student_id = r.student_id)::text as bookings,
-            (select count(*) from bookings b where b.student_id = r.student_id and b.status = 'completed')::text as completed_bookings,
+            (select count(*) from bookings b join hostels h on h.id = b.hostel_id
+              where b.student_id = r.student_id and h.is_demo = false)::text as bookings,
+            (select count(*) from bookings b join hostels h on h.id = b.hostel_id
+              where b.student_id = r.student_id and b.status = 'completed' and h.is_demo = false)::text as completed_bookings,
             coalesce((select sum(ac.amount_minor) from ambassador_commissions ac
                        join bookings b on b.id = ac.booking_id
+                       join hostels h on h.id = b.hostel_id
                       where b.student_id = r.student_id and ac.ambassador_id = r.ambassador_id
-                        and ac.status <> 'void'),0)::text as commission_minor
+                        and h.is_demo = false and ac.status <> 'void'),0)::text as commission_minor
        from referrals r
        join users u on u.id = r.student_id
        left join student_profiles sp on sp.user_id = r.student_id

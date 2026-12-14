@@ -31,7 +31,7 @@ export type Tx = {
   exec(sql: string): Promise<void>;
 };
 
-const MIGRATION_NAMES = ["0001_init", "0002_password_change_required"] as const;
+const MIGRATION_NAMES = ["0001_init", "0002_password_change_required", "0003_demo_inventory"] as const;
 const SCHEMA_LOCK_KEY = 782_394_118;
 
 function schemaPath(name: (typeof MIGRATION_NAMES)[number]): string {

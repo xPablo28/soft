@@ -26,10 +26,11 @@ export default async function ReservationsPage() {
     hostel_area: string;
     campus_name: string | null;
     extension_count: number;
+    hostel_is_demo: boolean;
   }>(
     `select r.id, r.reservation_ref, r.status, r.package_code, r.amount_minor::text,
             r.start_date::text, r.expiry_date::text, r.manager_confirmation, r.extension_count,
-            h.name as hostel_name, h.area as hostel_area, c.name as campus_name
+            h.name as hostel_name, h.area as hostel_area, h.is_demo as hostel_is_demo, c.name as campus_name
        from reservations r
        join hostels h on h.id = r.hostel_id
        left join campuses c on c.id = h.campus_id
@@ -45,7 +46,7 @@ export default async function ReservationsPage() {
       <PageHeader
         eyebrow="Reservations"
         title="My reservations"
-        description="An advance reservation holds a room for the period you paid for. It becomes confirmed only after the hostel manager allocates the room."
+        description="Real reservations hold a room only after verified payment and manager allocation. Presentation demos are simulations with no payment or real accommodation."
         actions={
           <Link href="/reserve" className={ui.btn}>
             New reservation
@@ -71,7 +72,7 @@ export default async function ReservationsPage() {
                   <th className={ui.th}>Reference</th>
                   <th className={ui.th}>Hostel</th>
                   <th className={ui.th}>Package</th>
-                  <th className={ui.th}>Paid</th>
+                  <th className={ui.th}>Amount / fee</th>
                   <th className={ui.th}>Start</th>
                   <th className={ui.th}>Expiry</th>
                   <th className={ui.th}>Status</th>
@@ -86,6 +87,7 @@ export default async function ReservationsPage() {
                     </td>
                     <td className={ui.td}>
                       <span className="font-medium text-ink-950">{reservation.hostel_name}</span>
+                      {reservation.hostel_is_demo && <span className="ml-2"><Badge status="draft" label="DEMO" /></span>}
                       <span className="block text-xs text-ink-500">
                         {reservation.hostel_area}
                         {reservation.campus_name ? ` · ${reservation.campus_name}` : ""}
@@ -97,7 +99,10 @@ export default async function ReservationsPage() {
                         <span className="block text-[11px] text-ink-500">extended ×{reservation.extension_count}</span>
                       )}
                     </td>
-                    <td className={ui.td}>{formatMoney(Number(reservation.amount_minor))}</td>
+                    <td className={ui.td}>
+                      {formatMoney(Number(reservation.amount_minor))}
+                      {reservation.hostel_is_demo && <span className="block text-[11px] text-amber-ink">Illustrative — not paid</span>}
+                    </td>
                     <td className={ui.td}>{formatDate(reservation.start_date)}</td>
                     <td className={ui.td}>{formatDate(reservation.expiry_date)}</td>
                     <td className={ui.td}>

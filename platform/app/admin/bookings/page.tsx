@@ -29,12 +29,12 @@ export default async function AdminBookingsPage({ searchParams }: { searchParams
     id: string; booking_ref: string; status: string; accommodation_start: string; accommodation_end: string;
     total_minor: string; manager_payout_minor: string; platform_commission_minor: string; settlement_id: string | null;
     student_name: string; student_ref: string | null; hostel_name: string; manager_name: string;
-    category_name: string; room_number: string | null; created_at: string; payment_status: string | null;
+    category_name: string; room_number: string | null; created_at: string; payment_status: string | null; hostel_is_demo: boolean;
   }>(
     `select b.id, b.booking_ref, b.status, b.accommodation_start::text, b.accommodation_end::text,
             b.total_minor::text, b.manager_payout_minor::text, b.platform_commission_minor::text, b.settlement_id,
             su.full_name as student_name, sp.student_ref, h.name as hostel_name, mu.full_name as manager_name,
-            rc.name as category_name, b.room_number, b.created_at, p.status as payment_status
+            rc.name as category_name, b.room_number, b.created_at, p.status as payment_status, h.is_demo as hostel_is_demo
        from bookings b
        join hostels h on h.id = b.hostel_id
        join users mu on mu.id = h.manager_id
@@ -52,7 +52,7 @@ export default async function AdminBookingsPage({ searchParams }: { searchParams
       <PageHeader
         eyebrow="Instant booking"
         title="Instant bookings"
-        description="Bookings are only confirmed after the payment has been verified server-side. A held room expires automatically; a confirmed booking always has a paid transaction."
+        description="Real bookings require server-verified payment. Clearly labelled demo records are simulated, marked not paid and excluded from financial ledgers and payouts."
       />
       <div className="flex flex-wrap gap-2">
         {FILTERS.map((filter) => (
@@ -73,7 +73,7 @@ export default async function AdminBookingsPage({ searchParams }: { searchParams
                 <th className={ui.th}>Hostel / manager</th>
                 <th className={ui.th}>Room</th>
                 <th className={ui.th}>Stay</th>
-                <th className={ui.th}>Paid</th>
+                <th className={ui.th}>Amount</th>
                 {isAdmin && <th className={ui.th}>Payout / commission</th>}
                 <th className={ui.th}>Payment</th>
                 <th className={ui.th}>Status</th>
@@ -85,18 +85,31 @@ export default async function AdminBookingsPage({ searchParams }: { searchParams
                 <tr key={booking.id}>
                   <td className={ui.td}><span className="font-mono text-xs">{booking.booking_ref}</span></td>
                   <td className={ui.td}>{booking.student_name}<span className="block font-mono text-[11px] text-ink-500">{booking.student_ref ?? ""}</span></td>
-                  <td className={ui.td}>{booking.hostel_name}<span className="block text-[11px] text-ink-500">{booking.manager_name}</span></td>
+                  <td className={ui.td}>
+                    {booking.hostel_name}
+                    {booking.hostel_is_demo && <span className="ml-2"><Badge status="draft" label="DEMO" /></span>}
+                    <span className="block text-[11px] text-ink-500">{booking.manager_name}</span>
+                  </td>
                   <td className={ui.td}>{booking.category_name}<span className="block text-[11px] text-ink-500">room {booking.room_number ?? "—"}</span></td>
                   <td className={ui.td}>{formatDate(booking.accommodation_start)}<span className="block text-[11px] text-ink-500">to {formatDate(booking.accommodation_end)}</span></td>
-                  <td className={ui.td}>{formatMoney(Number(booking.total_minor))}</td>
+                  <td className={ui.td}>
+                    {formatMoney(Number(booking.total_minor))}
+                    {booking.hostel_is_demo && <span className="block text-[11px] text-amber-ink">Illustrative — not paid</span>}
+                  </td>
                   {isAdmin && (
                     <td className={ui.td}>
-                      {formatMoney(Number(booking.manager_payout_minor))}
-                      <span className="block text-[11px] text-ink-500">commission {formatMoney(Number(booking.platform_commission_minor))}</span>
-                      {booking.settlement_id ? <span className="block text-[11px] text-flame-700">settled</span> : <span className="block text-[11px] text-ink-400">unsettled</span>}
+                      {booking.hostel_is_demo ? (
+                        <span className="text-ink-500">No payout or commission</span>
+                      ) : (
+                        <>
+                          {formatMoney(Number(booking.manager_payout_minor))}
+                          <span className="block text-[11px] text-ink-500">commission {formatMoney(Number(booking.platform_commission_minor))}</span>
+                          {booking.settlement_id ? <span className="block text-[11px] text-flame-700">settled</span> : <span className="block text-[11px] text-ink-400">unsettled</span>}
+                        </>
+                      )}
                     </td>
                   )}
-                  <td className={ui.td}>{booking.payment_status ?? "—"}</td>
+                  <td className={ui.td}>{booking.hostel_is_demo ? "Demo — not paid" : booking.payment_status ?? "—"}</td>
                   <td className={ui.td}><Badge status={booking.status} label={BOOKING_STATUS_LABELS[booking.status] ?? booking.status} /></td>
                   <td className={ui.td}><Link href={`/admin/bookings/${booking.id}`} className={ui.btnSmall}>Open</Link></td>
                 </tr>

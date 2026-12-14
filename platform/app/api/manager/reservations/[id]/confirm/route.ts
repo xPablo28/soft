@@ -34,10 +34,11 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     id: string; hostel_id: string; room_category_id: string; student_id: string;
     status: string; manager_confirmation: string; manager_compensation_minor: string;
     package_code: string; expiry_date: string; reservation_ref: string; hostel_name: string; manager_id: string;
+    hostel_is_demo: boolean;
   }>(
     `select r.id, r.hostel_id, r.room_category_id, r.student_id, r.status, r.manager_confirmation,
             r.manager_compensation_minor::text, r.package_code, r.expiry_date::text, r.reservation_ref,
-            h.name as hostel_name, h.manager_id
+            h.name as hostel_name, h.manager_id, h.is_demo as hostel_is_demo
        from reservations r join hostels h on h.id = r.hostel_id
       where r.id = $1`,
     [id],
@@ -98,13 +99,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       `update reservations set status = 'allocation_confirmed', manager_confirmation = 'confirmed',
               allocation_type = $2, allocated_room_inventory_id = $3, allocated_room_number = $4,
               manager_confirmed_at = now(), manager_rejection_reason = null,
-              compensation_status = case when $5::bigint > 0 then 'eligible' else compensation_status end,
+              manager_compensation_minor = case when $6::boolean then 0 else manager_compensation_minor end,
+              compensation_status = case when $6::boolean then 'void' when $5::bigint > 0 then 'eligible' else compensation_status end,
               updated_at = now()
         where id = $1`,
-      [reservation.id, allocationType, allocationType === "specific_room" ? roomId : null, allocatedRoom, compensation],
+      [reservation.id, allocationType, allocationType === "specific_room" ? roomId : null, allocatedRoom, compensation, reservation.hostel_is_demo],
     );
 
-    if (compensation > 0) {
+    if (!reservation.hostel_is_demo && compensation > 0) {
       const existing = await tx.query<{ id: string }>(
         "select id from manager_compensations where reservation_id = $1",
         [reservation.id],
@@ -133,9 +135,11 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     await notify(
       {
         userId: reservation.student_id,
-        type: "reservation_confirmed",
-        title: "Your reservation has been confirmed",
-        body: `${reservation.hostel_name} confirmed the allocation${allocatedRoom ? ` (room ${allocatedRoom})` : ""} for ${reservation.reservation_ref}, valid until ${reservation.expiry_date}.`,
+        type: reservation.hostel_is_demo ? "demo_reservation_confirmed" : "reservation_confirmed",
+        title: reservation.hostel_is_demo ? "Demo allocation simulated — no room guaranteed" : "Your reservation has been confirmed",
+        body: reservation.hostel_is_demo
+          ? `${reservation.reservation_ref} at ${reservation.hostel_name} is a presentation-only allocation simulation. No fee was collected, no real room is held and no accommodation is guaranteed.`
+          : `${reservation.hostel_name} confirmed the allocation${allocatedRoom ? ` (room ${allocatedRoom})` : ""} for ${reservation.reservation_ref}, valid until ${reservation.expiry_date}.`,
         link: `/student/reservations/${reservation.id}`,
       },
       tx,

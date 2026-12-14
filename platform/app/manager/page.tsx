@@ -13,8 +13,8 @@ export default async function ManagerOverview() {
   const user = await requireUser(["manager"]);
 
   const [hostels, reservations, bookings, compensation, verification] = await Promise.all([
-    query<{ id: string; name: string; status: string; area: string; slug: string; rooms: string; available: string }>(
-      `select h.id, h.name, h.status, h.area, h.slug,
+    query<{ id: string; name: string; status: string; area: string; slug: string; rooms: string; available: string; is_demo: boolean }>(
+      `select h.id, h.name, h.status, h.area, h.slug, h.is_demo,
               coalesce((select sum(rc.total_rooms) from room_categories rc where rc.hostel_id = h.id), 0)::text as rooms,
               coalesce((select sum(rc.available_rooms) from room_categories rc where rc.hostel_id = h.id), 0)::text as available
          from hostels h where h.manager_id = $1 order by h.created_at desc`,
@@ -30,17 +30,18 @@ export default async function ManagerOverview() {
       amount_minor: string;
       compensation_minor: string;
       hostel_name: string;
+      hostel_is_demo: boolean;
     }>(
       `select r.id, r.reservation_ref, r.status, r.manager_confirmation, r.package_code,
-              r.expiry_date::text, r.amount_minor::text, r.manager_compensation_minor::text, h.name as hostel_name
+              r.expiry_date::text, r.amount_minor::text, r.manager_compensation_minor::text, h.name as hostel_name, h.is_demo as hostel_is_demo
          from reservations r join hostels h on h.id = r.hostel_id
         where h.manager_id = $1 and r.status in ('awaiting_manager','allocation_confirmed','accommodation_ready','active')
         order by r.created_at desc`,
       [user.id],
     ),
-    query<{ id: string; booking_ref: string; status: string; total_minor: string; payout_minor: string; hostel_name: string; accommodation_start: string }>(
+    query<{ id: string; booking_ref: string; status: string; total_minor: string; payout_minor: string; hostel_name: string; accommodation_start: string; hostel_is_demo: boolean }>(
       `select b.id, b.booking_ref, b.status, b.total_minor::text, b.manager_payout_minor::text,
-              h.name as hostel_name, b.accommodation_start::text
+              h.name as hostel_name, h.is_demo as hostel_is_demo, b.accommodation_start::text
          from bookings b join hostels h on h.id = b.hostel_id
         where h.manager_id = $1 and b.status in ('confirmed','checked_in')
         order by b.created_at desc limit 10`,
@@ -51,7 +52,10 @@ export default async function ManagerOverview() {
          coalesce(sum(case when mc.status = 'pending' then mc.amount_minor end), 0)::text as pending,
          coalesce(sum(case when mc.status in ('eligible','approved') then mc.amount_minor end), 0)::text as eligible,
          coalesce(sum(case when mc.status = 'paid' then mc.amount_minor end), 0)::text as paid
-       from manager_compensations mc where mc.manager_id = $1`,
+       from manager_compensations mc
+       join hostels h on h.id = mc.hostel_id
+       join reservations r on r.id = mc.reservation_id and r.hostel_id = h.id
+      where mc.manager_id = $1 and h.is_demo = false`,
       [user.id],
     ),
     queryOne<{ verification_status: string }>("select verification_status from hostel_managers where user_id = $1", [user.id]),
@@ -97,14 +101,17 @@ export default async function ManagerOverview() {
           </div>
           <div className="mt-3">
             {reservations.length === 0 ? (
-              <EmptyState title="No active reservations" description="When a student reserves a room at one of your hostels and pays, it appears here for you to confirm the allocation." />
+              <EmptyState title="No active reservations" description="Real reservations appear here after payment. Clearly labelled demo reservations are simulations with no fee or real room hold." />
             ) : (
               <ul className="divide-y divide-line border border-line bg-surface">
                 {reservations.slice(0, 6).map((reservation) => (
                   <li key={reservation.id}>
                     <Link href={`/manager/reservations/${reservation.id}`} className="flex items-start justify-between gap-3 p-4 hover:bg-paper">
                       <div>
-                        <p className="text-sm font-semibold text-ink-950">{reservation.hostel_name}</p>
+                        <p className="text-sm font-semibold text-ink-950">
+                          {reservation.hostel_name}
+                          {reservation.hostel_is_demo && <span className="ml-2"><Badge status="draft" label="DEMO" /></span>}
+                        </p>
                         <p className="text-xs text-ink-500">
                           {reservation.reservation_ref} · {reservation.package_code.replace(/_/g, " ")} · expires {formatDate(reservation.expiry_date)}
                         </p>
@@ -128,7 +135,7 @@ export default async function ManagerOverview() {
           </div>
           <div className="mt-3">
             {bookings.length === 0 ? (
-              <EmptyState title="No confirmed bookings" description="Paid accommodation bookings appear here with the amount payable to you after settlement." />
+              <EmptyState title="No confirmed bookings" description="Real paid bookings appear here with the amount payable after settlement. Demo bookings, when present, are marked and have no payout." />
             ) : (
               <ul className="divide-y divide-line border border-line bg-surface">
                 {bookings.map((booking) => (
@@ -139,7 +146,10 @@ export default async function ManagerOverview() {
                         <p className="text-xs text-ink-500">{booking.booking_ref} · move-in {formatDate(booking.accommodation_start)}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm font-medium text-ink-900">{formatMoney(Number(booking.payout_minor))}</p>
+                        <p className="text-sm font-medium text-ink-900">
+                          {booking.hostel_is_demo ? "Demo — no payout" : formatMoney(Number(booking.payout_minor))}
+                        </p>
+                        {booking.hostel_is_demo && <p className="text-[11px] text-amber-ink">Illustrative price: {formatMoney(Number(booking.total_minor))} · not paid</p>}
                         <Badge status={booking.status} label={BOOKING_STATUS_LABELS[booking.status]} />
                       </div>
                     </Link>
@@ -160,7 +170,10 @@ export default async function ManagerOverview() {
                 {hostels.map((hostel) => (
                   <li key={hostel.id} className="flex items-center justify-between gap-2 py-2">
                     <div>
-                      <p className="text-sm font-medium text-ink-900">{hostel.name}</p>
+                      <p className="text-sm font-medium text-ink-900">
+                        {hostel.name}
+                        {hostel.is_demo && <span className="ml-2"><Badge status="draft" label="DEMO" /></span>}
+                      </p>
                       <p className="text-xs text-ink-500">{hostel.area} · {hostel.available} of {hostel.rooms} rooms free</p>
                     </div>
                     <Badge status={hostel.status} label={hostel.status} />

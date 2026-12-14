@@ -30,10 +30,10 @@ export async function unsettledBookings(managerId: string): Promise<SettlementCa
             b.total_minor::text as gross_minor, b.platform_commission_minor::text as commission_minor,
             b.manager_payout_minor::text as net_minor, b.accommodation_start::text
        from bookings b join hostels h on h.id = b.hostel_id
-      where h.manager_id = $1
+      where h.manager_id = $1 and h.is_demo = false
         and b.status in ('checked_in','completed')
         and b.settlement_id is null
-        and exists (select 1 from payments p where p.id = b.payment_id and p.status in ('paid','partially_refunded'))
+        and exists (select 1 from payments p where p.id = b.payment_id and p.provider <> 'demo' and p.status in ('paid','partially_refunded'))
       order by b.accommodation_start`,
     [managerId],
   );
@@ -59,8 +59,8 @@ export async function compensationsForManager(managerId: string): Promise<Compen
             mc.eligible_at, mc.approved_at, mc.paid_at,
             r.reservation_ref, h.name as hostel_name, u.full_name as manager_name
        from manager_compensations mc
-       join reservations r on r.id = mc.reservation_id
-       join hostels h on h.id = mc.hostel_id
+       join reservations r on r.id = mc.reservation_id and r.hostel_id = mc.hostel_id
+       join hostels h on h.id = mc.hostel_id and h.is_demo = false
        join users u on u.id = mc.manager_id
       where mc.manager_id = $1
       order by mc.created_at desc`,
@@ -69,13 +69,13 @@ export async function compensationsForManager(managerId: string): Promise<Compen
 }
 
 export async function compensationsForAdmin(status?: string): Promise<CompensationRow[]> {
-  const where = status ? "where mc.status = $1" : "";
+  const where = status ? "where h.is_demo = false and mc.status = $1" : "where h.is_demo = false";
   return query<CompensationRow>(
     `select mc.id, mc.compensation_ref, mc.amount_minor::text, mc.status, mc.period,
             mc.eligible_at, mc.approved_at, mc.paid_at,
             r.reservation_ref, h.name as hostel_name, u.full_name as manager_name
        from manager_compensations mc
-       join reservations r on r.id = mc.reservation_id
+       join reservations r on r.id = mc.reservation_id and r.hostel_id = mc.hostel_id
        join hostels h on h.id = mc.hostel_id
        join users u on u.id = mc.manager_id
       ${where}
@@ -106,9 +106,13 @@ export async function settlementsForManager(managerId: string): Promise<Settleme
     `select s.id, s.settlement_ref, s.period_start::text, s.period_end::text, s.gross_minor::text,
             s.commission_minor::text, s.net_minor::text, s.status, s.notes, s.created_at, s.paid_at,
             s.payment_reference, u.full_name as manager_name,
-            (select count(*) from bookings b where b.settlement_id = s.id)::text as booking_count
+            (select count(*) from bookings b join hostels h on h.id = b.hostel_id
+              where b.settlement_id = s.id and h.is_demo = false)::text as booking_count
        from hostel_settlements s join users u on u.id = s.manager_id
-      where s.manager_id = $1 order by s.created_at desc`,
+      where s.manager_id = $1
+        and not exists (select 1 from bookings b join hostels h on h.id = b.hostel_id where b.settlement_id = s.id and h.is_demo)
+        and not exists (select 1 from manager_compensations mc join hostels h on h.id = mc.hostel_id where mc.settlement_id = s.id and h.is_demo)
+      order by s.created_at desc`,
     [managerId],
   );
 }
@@ -116,8 +120,11 @@ export async function settlementsForManager(managerId: string): Promise<Settleme
 /** Manager compensation total that is approved but not yet paid. */
 export async function payableCompensation(managerId: string): Promise<number> {
   const rows = await query<{ total: string }>(
-    `select coalesce(sum(amount_minor),0)::text as total from manager_compensations
-      where manager_id = $1 and status in ('eligible','approved')`,
+    `select coalesce(sum(mc.amount_minor),0)::text as total
+       from manager_compensations mc
+       join hostels h on h.id = mc.hostel_id and h.is_demo = false
+       join reservations r on r.id = mc.reservation_id and r.hostel_id = h.id
+      where mc.manager_id = $1 and mc.status in ('eligible','approved')`,
     [managerId],
   );
   return Number(rows[0]?.total ?? 0);
@@ -131,8 +138,9 @@ export async function settlementTotals(managerId: string) {
        coalesce(sum(b.manager_payout_minor),0)::text as net,
        coalesce(sum(case when b.settlement_id is not null then b.manager_payout_minor else 0 end),0)::text as settled_net
      from bookings b join hostels h on h.id = b.hostel_id
-      where h.manager_id = $1 and b.status in ('checked_in','completed')
-        and exists (select 1 from payments p where p.id = b.payment_id and p.status in ('paid','partially_refunded'))`,
+      where h.manager_id = $1 and h.is_demo = false
+        and b.status in ('checked_in','completed')
+        and exists (select 1 from payments p where p.id = b.payment_id and p.provider <> 'demo' and p.status in ('paid','partially_refunded'))`,
     [managerId],
   );
   const row = rows[0] ?? { gross: "0", commission: "0", net: "0", settled_net: "0" };

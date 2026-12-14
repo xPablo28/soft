@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
-import { query, queryOne } from "@/lib/db";
+import { query, queryOne, transaction } from "@/lib/db";
 import { ownedHostel, auditHostel } from "@/lib/hostel-write";
 import { parseHostelBody } from "@/lib/hostel-body";
 
@@ -60,4 +60,43 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
   await auditHostel("hostel.updated", user.id, id);
   return NextResponse.json({ ok: true, hostel_id: id });
+}
+
+/**
+ * Remove a showcase demo from public view without deleting its listing, rooms,
+ * bookings, reservations, payments, reviews or audit history.
+ */
+export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
+  const user = await currentUser();
+  if (!user || user.role !== "manager") {
+    return NextResponse.json({ error: "Manager accounts only." }, { status: 403 });
+  }
+  const { id } = await context.params;
+
+  const result = await transaction(async (tx) => {
+    const selected = await tx.query<{
+      manager_id: string;
+      is_demo: boolean;
+      archived_at: string | null;
+    }>("select manager_id, is_demo, archived_at from hostels where id = $1 for update", [id]);
+    const hostel = selected.rows[0];
+    if (!hostel || hostel.manager_id !== user.id) return { error: "not_found" as const };
+    if (!hostel.is_demo) return { error: "not_demo" as const };
+    if (hostel.archived_at) return { error: null, already_archived: true } as const;
+
+    await tx.query(
+      `update hostels set status = 'suspended', archived_at = now(), updated_at = now()
+        where id = $1 and manager_id = $2 and is_demo`,
+      [id, user.id],
+    );
+    return { error: null, already_archived: false } as const;
+  });
+
+  if (result.error === "not_found") return NextResponse.json({ error: "Demo listing not found." }, { status: 404 });
+  if (result.error === "not_demo") {
+    return NextResponse.json({ error: "Only clearly marked showcase demo listings can be removed here." }, { status: 409 });
+  }
+
+  await auditHostel("hostel.demo_archived", user.id, id, { history_preserved: true });
+  return NextResponse.json({ ok: true, archived: true, history_preserved: true, already_archived: result.already_archived });
 }

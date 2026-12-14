@@ -20,11 +20,14 @@ export default async function AdminSettlementsPage() {
     `select u.id, u.full_name, u.email,
             coalesce((select sum(b.manager_payout_minor) from bookings b
                        join hostels h on h.id = b.hostel_id
-                      where h.manager_id = u.id and b.status in ('checked_in','completed')
-                         and exists (select 1 from payments p where p.id = b.payment_id and p.status in ('paid','partially_refunded'))
+                      where h.manager_id = u.id and h.is_demo = false
+                         and b.status in ('checked_in','completed')
+                         and exists (select 1 from payments p where p.id = b.payment_id and p.provider <> 'demo' and p.status in ('paid','partially_refunded'))
                          and b.settlement_id is null),0)::text as payable,
             coalesce((select sum(mc.amount_minor) from manager_compensations mc
-                       where mc.manager_id = u.id and mc.status in ('eligible','approved')),0)::text as compensation
+                       join hostels h on h.id = mc.hostel_id
+                       join reservations r on r.id = mc.reservation_id and r.hostel_id = h.id
+                       where mc.manager_id = u.id and h.is_demo = false and mc.status in ('eligible','approved')),0)::text as compensation
        from users u where u.role = 'manager' and u.status = 'active' order by u.full_name`,
   );
   const withMoney = await Promise.all(
@@ -42,6 +45,8 @@ export default async function AdminSettlementsPage() {
             s.period_end::text, s.gross_minor::text, s.commission_minor::text, s.net_minor::text, s.status,
             s.payment_reference, s.paid_at, s.created_at
        from hostel_settlements s join users u on u.id = s.manager_id
+      where not exists (select 1 from bookings b join hostels h on h.id = b.hostel_id where b.settlement_id = s.id and h.is_demo)
+        and not exists (select 1 from manager_compensations mc join hostels h on h.id = mc.hostel_id where mc.settlement_id = s.id and h.is_demo)
       order by s.created_at desc limit 100`,
   );
 

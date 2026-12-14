@@ -8,6 +8,7 @@ import { HostelForm } from "@/components/HostelForm";
 import { PhotoManager } from "@/components/PhotoManager";
 import { SubmitListingButton } from "@/components/SubmitListingButton";
 import { formatDate, ui } from "@/lib/ui";
+import { ArchiveDemoListingButton } from "@/components/ArchiveDemoListingButton";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Edit listing" };
@@ -21,11 +22,11 @@ export default async function EditHostelPage({ params }: { params: Promise<{ id:
     city: string; campus_id: string | null; latitude: string | null; longitude: string | null;
     distance_from_campus_km: string | null; security_information: string | null; facilities: string[];
     house_rules: string | null; check_in_information: string | null; status: string; verification_notes: string | null;
-    reviewed_at: string | null; created_at: string;
+    reviewed_at: string | null; created_at: string; is_demo: boolean; archived_at: string | null;
   }>(
     `select id, name, slug, description, address, area, city, campus_id, latitude::text, longitude::text,
             distance_from_campus_km::text, security_information, facilities, house_rules, check_in_information,
-            status, verification_notes, reviewed_at, created_at
+            status, verification_notes, reviewed_at, created_at, is_demo, archived_at::text
        from hostels where id = $1 and manager_id = $2`,
     [id, user.id],
   );
@@ -52,9 +53,21 @@ export default async function EditHostelPage({ params }: { params: Promise<{ id:
             <Link href={`/manager/hostels/${hostel.id}/rooms`} className={ui.btnSecondary}>Rooms ({categories.length})</Link>
             <Link href={`/hostels/${hostel.slug}`} className={ui.btnSecondary}>Preview</Link>
             <SubmitListingButton hostelId={hostel.id} status={hostel.status} hasPhoto={photos.length > 0} hasRooms={categories.some((c) => c.available_rooms > 0)} />
+            {hostel.is_demo && !hostel.archived_at && (
+              <ArchiveDemoListingButton hostelId={hostel.id} hostelName={hostel.name} />
+            )}
           </div>
         }
       />
+
+      {hostel.is_demo && (
+        <div role="note" className="border-2 border-amber-ink/30 bg-amber-bg px-4 py-3 text-sm leading-relaxed text-amber-ink">
+          <strong>PRESENTATION DEMO.</strong> This sample listing and its bundled photographs are illustrative only.
+          {hostel.archived_at
+            ? " It is archived and hidden from public search. Existing transaction and booking history has been preserved."
+            : " Its simulated checkout never charges money or creates manager payouts."}
+        </div>
+      )}
 
       {hostel.verification_notes && (
         <div className="border border-amber-bg bg-amber-bg px-4 py-3 text-sm text-amber-ink">

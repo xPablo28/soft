@@ -23,7 +23,7 @@ export default async function ManagerReservationPage({ params }: { params: Promi
     manager_rejection_reason: string | null; allocation_type: string | null; allocated_room_number: string | null;
     created_at: string; student_name: string; student_ref: string | null; student_university: string | null;
     hostel_id: string; hostel_name: string; category_id: string; category_name: string; occupancy: number;
-    payment_ref: string | null; payment_status: string | null; payment_channel: string | null;
+    payment_ref: string | null; payment_status: string | null; payment_channel: string | null; hostel_is_demo: boolean;
   }>(
     `select r.id, r.reservation_ref, r.status, r.package_code, r.package_days, r.start_date::text,
             r.expiry_date::text, r.amount_minor::text, r.platform_share_minor::text,
@@ -32,7 +32,7 @@ export default async function ManagerReservationPage({ params }: { params: Promi
             u.full_name as student_name, sp.student_ref,
             (select string_agg(uni.short_name, ', ') from student_universities su
                join universities uni on uni.id = su.university_id where su.student_id = r.student_id) as student_university,
-            h.id as hostel_id, h.name as hostel_name, rc.id as category_id, rc.name as category_name, rc.occupancy,
+            h.id as hostel_id, h.name as hostel_name, h.is_demo as hostel_is_demo, rc.id as category_id, rc.name as category_name, rc.occupancy,
             p.transaction_ref as payment_ref, p.status as payment_status, p.channel as payment_channel
        from reservations r
        join hostels h on h.id = r.hostel_id
@@ -66,6 +66,11 @@ export default async function ManagerReservationPage({ params }: { params: Promi
         description={`${PACKAGE_LABELS[reservation.package_code]} reservation · created ${formatDateTime(reservation.created_at)}`}
         actions={<Badge status={reservation.status} label={RESERVATION_STATUS_LABELS[reservation.status]} />}
       />
+      {reservation.hostel_is_demo && (
+        <div role="note" className="border-2 border-amber-ink/30 bg-amber-bg px-4 py-3 text-sm leading-relaxed text-amber-ink">
+          <strong>DEMO RECORD — NO PAYMENT OR COMPENSATION.</strong> This reservation is a presentation simulation only; it does not reserve a real room.
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="space-y-6">
@@ -80,7 +85,7 @@ export default async function ManagerReservationPage({ params }: { params: Promi
                   { label: "Package", value: `${PACKAGE_LABELS[reservation.package_code]} (${reservation.package_days} days)` },
                   { label: "Reservation start", value: formatDate(reservation.start_date) },
                   { label: "Expiry date", value: formatDate(reservation.expiry_date) },
-                  { label: "Student paid", value: formatMoney(Number(reservation.amount_minor)) },
+                  { label: reservation.hostel_is_demo ? "Illustrative fee — not paid" : "Student paid", value: formatMoney(Number(reservation.amount_minor)) },
                   { label: "Payment", value: reservation.payment_ref ? (
                     <span><span className="font-mono text-xs">{reservation.payment_ref}</span> · {reservation.payment_status} · {reservation.payment_channel ?? "—"}</span>
                   ) : "—" },
@@ -97,6 +102,7 @@ export default async function ManagerReservationPage({ params }: { params: Promi
               rooms={rooms}
               compensationMinor={Number(reservation.manager_compensation_minor)}
               packageCode={reservation.package_code}
+              isDemo={reservation.hostel_is_demo}
             />
           )}
 
@@ -105,8 +111,12 @@ export default async function ManagerReservationPage({ params }: { params: Promi
               <h2 className={ui.h3}>Decision recorded</h2>
               <p className={`${ui.body} mt-1.5`}>
                 {reservation.manager_confirmation === "confirmed"
-                  ? `You confirmed ${reservation.allocation_type === "specific_room" ? `room ${reservation.allocated_room_number}` : `a ${reservation.category_name} allocation`}. That room is committed for the reservation period and cannot be sold.`
-                  : `You rejected this allocation. Reason: ${reservation.manager_rejection_reason ?? "not recorded"}. Platform staff review the case.`}
+                  ? reservation.hostel_is_demo
+                    ? `You simulated an allocation decision for ${reservation.reservation_ref}. The sample room is not real accommodation and no fee or compensation is involved.`
+                    : `You confirmed ${reservation.allocation_type === "specific_room" ? `room ${reservation.allocated_room_number}` : `a ${reservation.category_name} allocation`}. That room is committed for the reservation period and cannot be sold.`
+                  : reservation.hostel_is_demo
+                    ? `You simulated a rejection. Reason: ${reservation.manager_rejection_reason ?? "not recorded"}. No refund or finance action is required.`
+                    : `You rejected this allocation. Reason: ${reservation.manager_rejection_reason ?? "not recorded"}. Platform staff review the case.`}
               </p>
               {reservation.manager_compensation_minor !== "0" && (
                 <p className="mt-2 text-xs leading-relaxed text-ink-500">
@@ -120,25 +130,27 @@ export default async function ManagerReservationPage({ params }: { params: Promi
 
         <aside className="space-y-6">
           <section className={ui.card}>
-            <h2 className={ui.h3}>Your commercial terms</h2>
+            <h2 className={ui.h3}>{reservation.hostel_is_demo ? "Demo amounts — no money moved" : "Your commercial terms"}</h2>
             <dl className="mt-2 space-y-1.5 text-sm">
               <div className="flex justify-between gap-3">
-                <dt className="text-ink-500">Student paid</dt>
+                <dt className="text-ink-500">{reservation.hostel_is_demo ? "Illustrative fee" : "Student paid"}</dt>
                 <dd>{formatMoney(Number(reservation.amount_minor))}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-ink-500">Platform share</dt>
+                <dt className="text-ink-500">{reservation.hostel_is_demo ? "Platform revenue — none" : "Platform share"}</dt>
                 <dd>{formatMoney(Number(reservation.platform_share_minor))}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-ink-500">Your compensation</dt>
+                <dt className="text-ink-500">{reservation.hostel_is_demo ? "Your compensation — none" : "Your compensation"}</dt>
                 <dd className="font-semibold">{formatMoney(Number(reservation.manager_compensation_minor))}</dd>
               </div>
             </dl>
             <p className="mt-2 text-[11px] leading-relaxed text-ink-500">
-              {reservation.package_code === "one_month"
-                ? "One-month reservations carry GH₵140 compensation, payable after you confirm the allocation and honour the full period."
-                : "One-week and two-week reservations carry no manager compensation under the current arrangement."}
+              {reservation.hostel_is_demo
+                ? "Presentation-only amounts. No student fee, platform revenue, manager compensation or settlement exists."
+                : reservation.package_code === "one_month"
+                  ? "One-month reservations carry GH₵140 compensation, payable after you confirm the allocation and honour the full period."
+                  : "One-week and two-week reservations carry no manager compensation under the current arrangement."}
             </p>
           </section>
 

@@ -30,6 +30,9 @@ export async function POST(request: Request) {
     [reference],
   );
   if (!payment) return NextResponse.json({ error: "Not found." }, { status: 404 });
+  if (payment.provider === "demo") {
+    return NextResponse.json({ status: payment.status === "demo" ? "demo" : "pending", paid: false });
+  }
   if (payment.status === "paid") return NextResponse.json({ status: "paid" });
   if (payment.provider === "sandbox" && activeProvider() !== "sandbox") {
     return NextResponse.json({ error: "Sandbox payments are disabled." }, { status: 409 });

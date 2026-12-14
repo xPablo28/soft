@@ -17,6 +17,7 @@ export type HostelDetail = {
   house_rules: string | null;
   check_in_information: string | null;
   status: string;
+  is_demo: boolean;
   manager_id: string;
   campus_id: string | null;
   campus_name: string | null;
@@ -44,7 +45,7 @@ export async function getHostelBySlug(slug: string): Promise<HostelDetail | null
   return queryOne<HostelDetail>(
     `select h.id, h.slug, h.name, h.description, h.address, h.area, h.city, h.latitude, h.longitude,
             h.distance_from_campus_km, h.security_information, h.facilities, h.house_rules,
-            h.check_in_information, h.status, h.manager_id, h.campus_id,
+            h.check_in_information, h.status, h.is_demo, h.manager_id, h.campus_id,
             c.name as campus_name, u.name as university_name, u.id as university_id,
             c.latitude::text as campus_latitude, c.longitude::text as campus_longitude
        from hostels h

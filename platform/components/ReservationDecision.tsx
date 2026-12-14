@@ -12,11 +12,13 @@ export function ReservationDecision({
   rooms,
   compensationMinor,
   packageCode,
+  isDemo = false,
 }: {
   reservationId: string;
   rooms: Room[];
   compensationMinor: number;
   packageCode: string;
+  isDemo?: boolean;
 }) {
   const router = useRouter();
   const available = rooms.filter((room) => room.status === "available");
@@ -85,10 +87,11 @@ export function ReservationDecision({
 
   return (
     <section className={ui.card}>
-      <h2 className={ui.h2}>Confirm the allocation</h2>
+      <h2 className={ui.h2}>{isDemo ? "Simulate the allocation decision" : "Confirm the allocation"}</h2>
       <p className={`${ui.body} mt-1`}>
-        Confirming means a room is genuinely set aside for this student for the whole reservation period. The room
-        will not be offered to anyone else while the reservation is active.
+        {isDemo
+          ? "This manager action demonstrates the reservation workflow only. No real room is held, no fee was collected and no manager compensation is due."
+          : "Confirming means a room is genuinely set aside for this student for the whole reservation period. The room will not be offered to anyone else while the reservation is active."}
       </p>
       {error && <div role="alert" className={`${ui.bannerError} mt-3`}>{error}</div>}
 
@@ -146,7 +149,7 @@ export function ReservationDecision({
         </div>
       )}
 
-      {compensationMinor > 0 && packageCode === "one_month" && (
+      {!isDemo && compensationMinor > 0 && packageCode === "one_month" && (
         <div className={`${ui.banner} mt-4`}>
           <p className="font-medium text-ink-950">Compensation of {formatMoney(compensationMinor)}</p>
           <p className="mt-1 text-xs leading-relaxed text-ink-600">
@@ -158,10 +161,10 @@ export function ReservationDecision({
 
       <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
         <button type="button" className={ui.btn} onClick={confirm} disabled={pending !== null || (allocationType === "specific_room" && !roomId)}>
-          {pending === "confirm" ? "Confirming…" : "Confirm allocation"}
+          {pending === "confirm" ? (isDemo ? "Simulating…" : "Confirming…") : isDemo ? "Simulate confirmation" : "Confirm allocation"}
         </button>
         <button type="button" className={ui.btnSecondary} onClick={() => setRejecting((value) => !value)} disabled={pending !== null}>
-          Cannot honour this reservation
+          {isDemo ? "Simulate rejection" : "Cannot honour this reservation"}
         </button>
       </div>
 
@@ -170,8 +173,9 @@ export function ReservationDecision({
           <label htmlFor="reason" className="label">Reason for rejection</label>
           <textarea id="reason" className={ui.textarea} rows={3} value={reason} onChange={(event) => setReason(event.target.value)} maxLength={600} />
           <p className="hint">
-            The student sees this reason. Our team reviews every rejection and manages the resolution, including a
-            refund where the hostel cannot honour the reservation.
+            {isDemo
+              ? "This is a presentation-only rejection. No fee was collected, so no refund or alternative accommodation is involved."
+              : "The student sees this reason. Our team reviews every rejection and manages the resolution, including a refund where the hostel cannot honour the reservation."}
           </p>
           <button type="button" className={ui.btnDanger + " mt-2"} onClick={reject} disabled={pending !== null}>
             {pending === "reject" ? "Recording…" : "Submit rejection"}

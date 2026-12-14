@@ -84,6 +84,7 @@ export const PAYMENT_STATUS_LABELS: Record<string, string> = {
   abandoned: "Abandoned",
   refunded: "Refunded",
   partially_refunded: "Partly refunded",
+  demo: "Demo — not paid",
 };
 
 export const TICKET_STATUS_LABELS: Record<string, string> = {
@@ -103,7 +104,7 @@ export function statusTone(status: string): string {
   ) {
     return ui.badgeGreen;
   }
-  if (["pending", "pending_payment", "awaiting_manager", "under_review", "awaiting_information", "initialized", "requested", "draft", "queued"].includes(status)) {
+  if (["pending", "pending_payment", "awaiting_manager", "under_review", "awaiting_information", "initialized", "requested", "draft", "queued", "demo"].includes(status)) {
     return ui.badgeAmber;
   }
   if (["failed", "rejected", "cancelled", "suspended", "hidden", "flagged", "urgent"].includes(status)) {

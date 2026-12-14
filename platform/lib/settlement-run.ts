@@ -39,13 +39,18 @@ export async function settlementPreview(managerId: string): Promise<SettlementPr
             coalesce(sum(b.manager_payout_minor),0)::text as net,
             count(*)::text as count
        from bookings b join hostels h on h.id = b.hostel_id
-      where h.manager_id = $1 and b.status in ('checked_in','completed')
-        and exists (select 1 from payments p where p.id = b.payment_id and p.status in ('paid','partially_refunded'))
+      where h.manager_id = $1 and h.is_demo = false
+        and b.status in ('checked_in','completed')
+        and exists (select 1 from payments p where p.id = b.payment_id and p.provider <> 'demo' and p.status in ('paid','partially_refunded'))
         and b.settlement_id is null`,
     [managerId],
   );
   const compensation = await query<{ total: string; count: string }>(
-    "select coalesce(sum(amount_minor),0)::text as total, count(*)::text as count from manager_compensations where manager_id = $1 and status in ('eligible','approved')",
+    `select coalesce(sum(mc.amount_minor),0)::text as total, count(*)::text as count
+       from manager_compensations mc
+       join hostels h on h.id = mc.hostel_id
+       join reservations r on r.id = mc.reservation_id and r.hostel_id = h.id
+      where mc.manager_id = $1 and h.is_demo = false and mc.status in ('eligible','approved')`,
     [managerId],
   );
   const bookingRow = bookings[0];
@@ -130,8 +135,9 @@ export async function createSettlement(args: {
       const bookings = await tx.query<{ id: string; manager_payout_minor: string; total_minor: string; platform_commission_minor: string }>(
         `select b.id, b.manager_payout_minor::text, b.total_minor::text, b.platform_commission_minor::text
            from bookings b join hostels h on h.id = b.hostel_id
-          where h.manager_id = $1 and b.status in ('checked_in','completed')
-            and exists (select 1 from payments p where p.id = b.payment_id and p.status in ('paid','partially_refunded'))
+          where h.manager_id = $1 and h.is_demo = false
+            and b.status in ('checked_in','completed')
+            and exists (select 1 from payments p where p.id = b.payment_id and p.provider <> 'demo' and p.status in ('paid','partially_refunded'))
             and b.settlement_id is null
           for update of b`,
         [args.managerId],
@@ -144,7 +150,12 @@ export async function createSettlement(args: {
       }
 
       const compensations = await tx.query<{ id: string; amount_minor: string }>(
-        "select id, amount_minor::text from manager_compensations where manager_id = $1 and status in ('eligible','approved') for update",
+        `select mc.id, mc.amount_minor::text
+           from manager_compensations mc
+           join hostels h on h.id = mc.hostel_id
+           join reservations r on r.id = mc.reservation_id and r.hostel_id = h.id
+          where mc.manager_id = $1 and h.is_demo = false and mc.status in ('eligible','approved')
+          for update of mc`,
         [args.managerId],
       );
       for (const compensation of compensations.rows) {
@@ -230,6 +241,16 @@ export async function paySettlement(args: {
     const row = settlement.rows[0];
     if (!row) return { ok: false, error: "Settlement not found." };
     if (row.status !== "approved") return { ok: false, error: `This settlement is ${row.status}.` };
+    const demoRecords = await tx.query<{ contains_demo: boolean }>(
+      `select
+         exists (select 1 from bookings b join hostels h on h.id = b.hostel_id where b.settlement_id = $1 and h.is_demo)
+         or exists (select 1 from manager_compensations mc join hostels h on h.id = mc.hostel_id where mc.settlement_id = $1 and h.is_demo)
+         as contains_demo`,
+      [row.id],
+    );
+    if (demoRecords.rows[0]?.contains_demo) {
+      return { ok: false, error: "Settlements containing presentation-only demo records cannot be paid." };
+    }
 
     await tx.query(
       "update hostel_settlements set status = 'paid', paid_at = now(), payment_reference = $2, updated_at = now() where id = $1",

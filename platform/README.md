@@ -151,10 +151,12 @@ npm run seed -- --admin you@example.org --password "a long password"
 
 `npm run dev` starts both processes: a PGlite database served over the PostgreSQL wire protocol
 (`scripts/pglite-server.mjs`) and the application. No Postgres binaries are needed, and the same SQL and
-driver run in production. The schema in `supabase/migrations/0001_init.sql` is applied automatically on
-first start; `npm run schema` applies it to an already-running database without restarting.
+driver run in production. The ordered SQL files in `supabase/migrations/` are applied automatically on
+first start; `npm run schema` applies unapplied migrations to an already-running database without restarting.
 
 ### Demo accounts
+
+These fixed-password accounts are for local development only. They are not the Production showcase credentials; newly created Production showcase managers receive random one-time passwords and must set a private password at first sign-in.
 
 | Role | Email | Password | Lands on |
 | --- | --- | --- | --- |
@@ -167,9 +169,21 @@ first start; `npm run schema` applies it to an already-running database without 
 | Manager | `kwame@hostelghana.test` | `Manager-Passw0rd-2027` | `/manager` (Adom, Legon View, Tesano) |
 | Manager | `abena@hostelghana.test` | `Manager-Passw0rd-2027` | `/manager` (Kumasi Central, Madina Transit) |
 
-The ordinary `npm run seed` command only creates the university and campus directory. To add five approved, bookable showcase hostels with JPEG photos to a local database, run `npm run seed:showcase` after `npm run seed`. It assigns three listings to Kwame Mensah and two to Abena Osei. If the two manager accounts are absent, pass a one-time password of at least 10 characters with `npm run seed:showcase -- --manager-password 'your-local-password'`. Existing listings and their photos are preserved on reruns so manager edits are not overwritten. The showcase script refuses non-loopback databases; these sample properties are development fixtures, not production inventory.
+The ordinary `npm run seed` command only creates the university and campus directory. To add five approved showcase listings with bundled JPEGs to a **local** database, run `npm run seed:showcase` after `npm run seed`. The fixture data is shared with the production-safe command, but the local seeder still refuses every non-loopback database; do not remove or bypass that guard.
 
-Managers can replace a listing photo or edit its caption from **My hostels → Edit listing → Photographs**. Replacing an image creates a fresh photo URL to avoid stale browser caches.
+Production has a separate, explicitly gated command. Do not run it until you have independently verified which Neon project, branch and endpoint Vercel Production's `DATABASE_URL` uses. It checks the exact endpoint hostname, requires `--allow-production`, verifies the new schema is deployed, and aborts rather than overwriting any slug that is not already marked as a demo:
+
+```bash
+npm run seed:showcase:production -- --allow-production \
+  --expected-neon-host <verified-endpoint-hostname> \
+  --env-file .env.production.local
+```
+
+The production seeder is additive and repeatable: it preserves existing demo edits and refuses collisions with real listings. Newly created manager accounts get random temporary passwords, `must_change_password`, and a credentials file under the git-ignored `platform/.private/` directory; that file is created with restrictive permissions where supported and passwords are never printed. Existing manager accounts and passwords are not reset. The fixture usernames use `@hostelghana.test`, so they do not receive email.
+
+Every fixture is visibly marked as a presentation demo. Its checkout stays on a separate simulated provider: it never contacts Paystack, never marks a payment as `paid`, and creates no receipt, ledger revenue, refund or manager payout. Manager deletion archives demo listings from public view rather than hard-deleting them, preserving any linked bookings, reservations, payments and audit history. Staff can restore an archived listing deliberately.
+
+Managers can edit listing details, replace a photo or edit its caption from **My hostels → Edit listing → Photographs**. Replacing an image creates a fresh photo URL to avoid stale browser caches.
 
 Sign-in is rate limited: six failed attempts lock an email for 15 minutes (`auth_throttle`). To clear a
 lock while developing, delete the matching `email:<address>` row.
@@ -181,9 +195,10 @@ Create more accounts with `npm run admin:create`, `manager:create`, `support:cre
 
 ```bash
 npm run typecheck
-npm run test:auth-password-change # focused mandatory first-login password-change check
+npm run test:auth-password-change # forced first-login password-change checks for admins and managers
+npm run test:e2e:demo            # demo checkout, rejection, and no-money reporting checks
 npm run test:e2e                 # full suite against a running app
-npm run test:e2e:cleanup         # remove the records the suite created
+npm run test:e2e:cleanup         # remove test-prefixed records from the local database
 ```
 
 The suite registers its own students and managers, drives real HTTP requests, and asserts every
@@ -205,12 +220,15 @@ E2E_ADMIN_EMAIL=admin@hostelghana.test E2E_ADMIN_PASSWORD='Admin-Passw0rd-2027' 
 - **Paystack** is used when `PAYSTACK_SECRET_KEY` is set. The webhook signature is verified with
   HMAC-SHA512 before anything is read from it.
 - **Sandbox** is used when `PAYMENTS_SANDBOX=1` and no secret key is configured. It is a local test
-  provider only; the browser never marks a payment as paid. It records the outcome, then verification
-  and fulfilment run through the same server-side path as a real payment.
+  provider only; it is refused in Production.
+- **Showcase demo** is chosen server-side only for a hostel explicitly marked `is_demo`. It uses a
+  separately authenticated simulation endpoint, stores provider `demo` and terminal status `demo`, and
+  never marks a payment `paid`, calls Paystack, writes ledger entries, creates a receipt or generates
+  manager compensation/payout. Payment reporting and settlement continue to treat it as non-money.
 
-`verifyWithProvider()` is read-only: it reports what the provider says. `finalisePayment()` owns the
-transition to `paid` and runs fulfilment exactly once, so webhook retries and repeated verifications are
-harmless.
+`verifyWithProvider()` is read-only: it reports what the provider says. `finalisePayment()` owns real
+provider transitions to `paid` and runs fulfilment exactly once; demo simulations use a separate
+transaction that preserves the same non-money boundary.
 
 > Development note: transactions must never borrow a second pooled connection. PGlite serves one
 > connection at a time, so a settings or notification read inside an open transaction deadlocks. Read
@@ -253,7 +271,7 @@ Bootstrap refuses to replace any existing account, checks the `ADMIN_ALLOWED_EMA
 | `NEXT_PUBLIC_APP_URL` | Public origin, used for payment callbacks. |
 | `PAYSTACK_SECRET_KEY` | Enables Paystack. Omit to keep the sandbox provider. |
 | `PAYSTACK_PUBLIC_KEY` | Public key for the checkout script. |
-| `PAYMENTS_SANDBOX` | `1` enables the local test provider when no secret key is set. |
+| `PAYMENTS_SANDBOX` | `1` enables the local test provider outside Production when no secret key is set. |
 | `ADMIN_ALLOWED_EMAILS` | Optional comma-separated allow-list of administrator emails. |
 | `CRON_SECRET` | Bearer token for the maintenance cron endpoints. |
 | `THROTTLE_SALT` | Salt for hashed IPs in sign-in throttling. |

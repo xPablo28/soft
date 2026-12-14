@@ -14,11 +14,11 @@ export default async function ManagerBookingsPage() {
   const bookings = await query<{
     id: string; booking_ref: string; status: string; accommodation_start: string; accommodation_end: string;
     total_minor: string; payout_minor: string; commission_minor: string; hostel_name: string; category_name: string;
-    room_number: string | null; student_ref: string | null;
+    room_number: string | null; student_ref: string | null; hostel_is_demo: boolean;
   }>(
     `select b.id, b.booking_ref, b.status, b.accommodation_start::text, b.accommodation_end::text,
             b.total_minor::text, b.manager_payout_minor::text, b.platform_commission_minor::text,
-            h.name as hostel_name, rc.name as category_name, b.room_number, sp.student_ref
+            h.name as hostel_name, h.is_demo as hostel_is_demo, rc.name as category_name, b.room_number, sp.student_ref
        from bookings b
        join hostels h on h.id = b.hostel_id
        join room_categories rc on rc.id = b.room_category_id
@@ -27,7 +27,8 @@ export default async function ManagerBookingsPage() {
     [user.id],
   );
 
-  const confirmed = bookings.filter((item) => ["confirmed", "checked_in", "completed"].includes(item.status));
+  const confirmed = bookings.filter((item) => !item.hostel_is_demo && ["confirmed", "checked_in", "completed"].includes(item.status));
+  const demoBookings = bookings.filter((item) => item.hostel_is_demo);
   const payable = confirmed
     .filter((item) => item.status !== "completed")
     .reduce((sum, item) => sum + Number(item.payout_minor), 0);
@@ -37,7 +38,7 @@ export default async function ManagerBookingsPage() {
       <PageHeader
         eyebrow="Instant bookings"
         title="Accommodation bookings"
-        description="Paid bookings at your hostels. The amount shown is what is payable to you after the platform commission, settled in the settlement cycle."
+        description="Real paid bookings show the amount payable after platform commission. Presentation demo bookings are shown for the simulated workflow only and create no payment or payout."
       />
       <div className="grid gap-3 sm:grid-cols-3">
         <div className={ui.cardTight}><p className="text-xs text-ink-500">Confirmed bookings</p><p className="mt-1 text-xl font-semibold">{confirmed.length}</p></div>
@@ -56,8 +57,8 @@ export default async function ManagerBookingsPage() {
                 <th className={ui.th}>Hostel / room</th>
                 <th className={ui.th}>Student</th>
                 <th className={ui.th}>Period</th>
-                <th className={ui.th}>Paid</th>
-                <th className={ui.th}>Payable to you</th>
+                <th className={ui.th}>Amount</th>
+                <th className={ui.th}>Payout</th>
                 <th className={ui.th}>Status</th>
                 <th className={ui.th}></th>
               </tr>
@@ -68,12 +69,18 @@ export default async function ManagerBookingsPage() {
                   <td className={ui.td}><span className="font-mono text-xs">{booking.booking_ref}</span></td>
                   <td className={ui.td}>
                     <span className="font-medium text-ink-950">{booking.hostel_name}</span>
+                    {booking.hostel_is_demo && <span className="ml-2"><Badge status="draft" label="DEMO" /></span>}
                     <span className="block text-xs text-ink-500">{booking.category_name} · room {booking.room_number ?? "—"}</span>
                   </td>
                   <td className={ui.td}><span className="font-mono text-xs">{booking.student_ref ?? "—"}</span></td>
                   <td className={ui.td}>{formatDate(booking.accommodation_start)} – {formatDate(booking.accommodation_end)}</td>
-                  <td className={ui.td}>{formatMoney(Number(booking.total_minor))}</td>
-                  <td className={ui.td}>{formatMoney(Number(booking.payout_minor))}</td>
+                  <td className={ui.td}>
+                    {formatMoney(Number(booking.total_minor))}
+                    {booking.hostel_is_demo && <span className="block text-[11px] text-amber-ink">Illustrative — not paid</span>}
+                  </td>
+                  <td className={ui.td}>
+                    {booking.hostel_is_demo ? "No payout" : formatMoney(Number(booking.payout_minor))}
+                  </td>
                   <td className={ui.td}><Badge status={booking.status} label={BOOKING_STATUS_LABELS[booking.status]} /></td>
                   <td className={ui.td}><Link href={`/manager/bookings/${booking.id}`} className={ui.btnSmall}>Open</Link></td>
                 </tr>

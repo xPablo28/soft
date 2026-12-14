@@ -23,10 +23,11 @@ export default async function BookingsPage() {
     hostel_area: string;
     category_name: string;
     occupancy: number;
+    hostel_is_demo: boolean;
   }>(
     `select b.id, b.booking_ref, b.status, b.accommodation_start::text, b.accommodation_end::text,
             b.total_minor::text, b.room_number, h.name as hostel_name, h.area as hostel_area,
-            rc.name as category_name, rc.occupancy
+            rc.name as category_name, rc.occupancy, h.is_demo as hostel_is_demo
        from bookings b
        join hostels h on h.id = b.hostel_id
        join room_categories rc on rc.id = b.room_category_id
@@ -42,7 +43,7 @@ export default async function BookingsPage() {
       <PageHeader
         eyebrow="Bookings"
         title="My accommodation bookings"
-        description="A booking is confirmed only after the payment provider confirms your payment. Each booking has a reference and a check-in code."
+        description="Real bookings require verified payment. Clearly labelled presentation demos are simulated only; no money or real accommodation is involved."
         actions={<Link href="/hostels" className={ui.btn}>Book another room</Link>}
       />
 
@@ -63,6 +64,7 @@ export default async function BookingsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-sm font-semibold text-ink-950">{booking.hostel_name}</p>
+                    {booking.hostel_is_demo && <p className="mt-1 text-[11px] font-semibold text-amber-ink">PRESENTATION DEMO — NOT A REAL BOOKING</p>}
                     <p className="mt-0.5 text-xs text-ink-500">
                       {booking.hostel_area} · {booking.category_name} · sleeps {booking.occupancy}
                     </p>
@@ -85,12 +87,12 @@ export default async function BookingsPage() {
                     <dd className="text-ink-900">{booking.room_number ?? "Assigned at check-in"}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-ink-500">Total paid</dt>
+                    <dt className="text-ink-500">{booking.hostel_is_demo ? "Illustrative price — not paid" : "Total paid"}</dt>
                     <dd className="font-semibold text-ink-950">{formatMoney(Number(booking.total_minor))}</dd>
                   </div>
                 </dl>
                 <Link href={`/student/bookings/${booking.id}`} className={`${ui.btnSecondary} mt-3 w-full`}>
-                  View booking and receipt
+                  {booking.hostel_is_demo ? "View demo record" : "View booking and receipt"}
                 </Link>
               </article>
             ))}

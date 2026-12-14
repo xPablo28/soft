@@ -25,8 +25,9 @@ export default async function AdminManagersPage({ searchParams }: { searchParams
             (select count(*) from hostels h where h.manager_id = u.id and h.status = 'approved')::text as approved,
             coalesce((select sum(b.manager_payout_minor) from bookings b
                        join hostels h on h.id = b.hostel_id
-                      where h.manager_id = u.id and b.status in ('checked_in','completed')
-                         and exists (select 1 from payments p where p.id = b.payment_id and p.status in ('paid','partially_refunded'))),0)::text as payout_minor
+                      where h.manager_id = u.id and h.is_demo = false
+                         and b.status in ('checked_in','completed')
+                         and exists (select 1 from payments p where p.id = b.payment_id and p.provider <> 'demo' and p.status in ('paid','partially_refunded'))),0)::text as payout_minor
        from users u left join hostel_managers hm on hm.user_id = u.id
       where u.role = 'manager'
         and ($1::text = '' or u.full_name ilike '%' || $1 || '%' or u.email ilike '%' || $1 || '%')

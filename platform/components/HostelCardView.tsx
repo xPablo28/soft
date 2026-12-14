@@ -34,8 +34,8 @@ export function HostelCardView({ hostel }: { hostel: HostelCard }) {
           <Link href={`/hostels/${hostel.slug}`} className="text-sm font-semibold text-ink-950 hover:text-flame-800">
             {hostel.name}
           </Link>
-          <span className="shrink-0 rounded-sm bg-flame-50 px-1.5 py-0.5 text-[11px] font-medium text-flame-800">
-            Verified
+          <span className={`shrink-0 rounded-sm px-1.5 py-0.5 text-[11px] font-semibold ${hostel.is_demo ? "bg-amber-bg text-amber-ink" : "bg-flame-50 text-flame-800"}`}>
+            {hostel.is_demo ? "DEMO" : "Verified"}
           </span>
         </div>
         <p className="mt-1 text-xs text-ink-600">
@@ -44,6 +44,11 @@ export function HostelCardView({ hostel }: { hostel: HostelCard }) {
             ? ` · ${hostel.distance_from_campus_km} km from ${hostel.campus_name}`
             : ""}
         </p>
+        {hostel.is_demo && (
+          <p className="mt-2 border border-amber-bg bg-amber-bg px-2 py-1 text-[11px] leading-relaxed text-amber-ink">
+            Presentation demo — illustrative details and photos; no real room or payment.
+          </p>
+        )}
         {hostel.rating && (
           <p className="mt-1 text-xs text-ink-600">
             <span className="font-medium text-ink-900">{hostel.rating} / 5</span> · {hostel.review_count} verified

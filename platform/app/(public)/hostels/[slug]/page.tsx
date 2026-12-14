@@ -70,7 +70,7 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <Badge status="approved" label="Verified listing" />
+              <Badge status={hostel.is_demo ? "draft" : "approved"} label={hostel.is_demo ? "Demo listing" : "Verified listing"} />
               {availableRooms > 0 ? (
                 <Badge status="confirmed" label={`${availableRooms} rooms available`} />
               ) : (
@@ -78,6 +78,14 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
               )}
             </div>
           </div>
+
+          {hostel.is_demo && (
+            <div role="note" className="mt-4 border-2 border-amber-ink/30 bg-amber-bg px-4 py-3 text-sm leading-relaxed text-amber-ink">
+              <strong>PRESENTATION DEMO — NOT A REAL HOSTEL.</strong> This listing, room availability, prices and bundled
+              photographs are illustrative fixtures, not a verified accommodation offer. The checkout only simulates
+              the booking flow: no money is collected, no real room is reserved and no accommodation is guaranteed.
+            </div>
+          )}
 
           {/* Gallery: one perspective plane, leaning back a couple of degrees. */}
           <div className="stage mt-4">
@@ -261,6 +269,7 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
               categories={categories.map((category) => ({ ...category, price_minor: String(category.price_minor) }))}
               isSignedIn={Boolean(user)}
               isStudent={user?.role === "student"}
+              isDemo={hostel.is_demo}
             />
           ) : (
             <div className={ui.card}>
@@ -289,7 +298,7 @@ export default async function HostelPage({ params }: { params: Promise<{ slug: s
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-500">Managed by</dt>
-                <dd className="font-medium text-ink-900">Verified manager</dd>
+                <dd className="font-medium text-ink-900">{hostel.is_demo ? "Demo manager" : "Verified manager"}</dd>
               </div>
             </dl>
             <p className="mt-3 border-t border-line pt-3 text-xs leading-relaxed text-ink-500">

@@ -37,6 +37,7 @@ const nextConfig: NextConfig = {
     "/*": [
       "./supabase/migrations/0001_init.sql",
       "./supabase/migrations/0002_password_change_required.sql",
+      "./supabase/migrations/0003_demo_inventory.sql",
     ],
   },
   async redirects() {

@@ -22,12 +22,14 @@ export function HostelActions({
   categories,
   isSignedIn,
   isStudent,
+  isDemo,
 }: {
   hostelId: string;
   hostelName: string;
   categories: Category[];
   isSignedIn: boolean;
   isStudent: boolean;
+  isDemo: boolean;
 }) {
   const router = useRouter();
   const [categoryId, setCategoryId] = useState(categories.find((c) => c.available_rooms > 0)?.id ?? categories[0]?.id ?? "");
@@ -98,8 +100,12 @@ export function HostelActions({
 
   return (
     <form onSubmit={submit} className="border border-line bg-surface p-5">
-      <h2 className="text-base font-semibold text-ink-950">Book a room</h2>
-      <p className={hintClass}>Choose a room category and the dates you want it for.</p>
+      <h2 className="text-base font-semibold text-ink-950">{isDemo ? "Try the demo booking flow" : "Book a room"}</h2>
+      <p className={hintClass}>
+        {isDemo
+          ? "Choose a sample room and dates to preview the booking steps. This will not reserve real accommodation."
+          : "Choose a room category and the dates you want it for."}
+      </p>
 
       {error && (
         <div role="alert" className={`${ui.bannerError} mt-3`}>
@@ -134,35 +140,48 @@ export function HostelActions({
 
         <div className="border-t border-line pt-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-            <span className="text-sm text-ink-600">Accommodation price</span>
+            <span className="text-sm text-ink-600">{isDemo ? "Illustrative room price" : "Accommodation price"}</span>
             <span className="text-lg font-semibold text-ink-950">{total}</span>
           </div>
           <p className={hintClass}>
-            The room is held for 20 minutes while payment is verified. It is released automatically if payment
-            fails.
+            {isDemo
+              ? "Demo only: checkout is simulated. No payment, refund or real room hold is created."
+              : "The room is held for 20 minutes while payment is verified. It is released automatically if payment fails."}
           </p>
         </div>
 
         <label className="flex items-start gap-2 text-xs leading-relaxed text-ink-700">
           <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} className="mt-0.5 accent-flame-700" />
           <span>
-            I have read the{" "}
-            <a href="/legal/terms" target="_blank" rel="noreferrer" className="text-flame-700 underline underline-offset-2">
-              booking terms
-            </a>{" "}
-            and the{" "}
-            <a href="/legal/refunds" target="_blank" rel="noreferrer" className="text-flame-700 underline underline-offset-2">
-              cancellation and refund policy
-            </a>
-            .
+            {isDemo ? (
+              "I understand this is a presentation-only simulation. No money will be charged and no real room will be booked."
+            ) : (
+              <>
+                I have read the{" "}
+                <a href="/legal/terms" target="_blank" rel="noreferrer" className="text-flame-700 underline underline-offset-2">
+                  booking terms
+                </a>{" "}
+                and the{" "}
+                <a href="/legal/refunds" target="_blank" rel="noreferrer" className="text-flame-700 underline underline-offset-2">
+                  cancellation and refund policy
+                </a>
+                .
+              </>
+            )}
           </span>
         </label>
 
         <button type="submit" className={`${ui.btn} w-full`} disabled={pending || !category}>
-          {pending ? "Starting payment…" : isSignedIn ? "Continue to payment" : "Sign in to continue"}
+          {pending
+            ? isDemo ? "Opening demo checkout…" : "Starting payment…"
+            : isSignedIn
+              ? isDemo ? "Simulate demo booking" : "Continue to payment"
+              : isDemo ? "Sign in to try the demo" : "Sign in to continue"}
         </button>
         <p className="text-center text-[11px] text-ink-500">
-          Payment by card or mobile money through Paystack. Booking {hostelName}.
+          {isDemo
+            ? "No charge or real accommodation. This presentation flow is clearly marked as a demo."
+            : `Payment by card or mobile money through Paystack. Booking ${hostelName}.`}
         </p>
       </div>
     </form>

@@ -15,6 +15,7 @@ export default async function TransactionsPage() {
     id: string;
     transaction_ref: string;
     purpose: string;
+    provider: string;
     amount_minor: string;
     status: string;
     channel: string | null;
@@ -26,7 +27,7 @@ export default async function TransactionsPage() {
     reservation_ref: string | null;
     hostel_name: string | null;
   }>(
-    `select p.id, p.transaction_ref, p.purpose, p.amount_minor::text, p.status, p.channel, p.paid_at, p.created_at,
+    `select p.id, p.transaction_ref, p.purpose, p.provider, p.amount_minor::text, p.status, p.channel, p.paid_at, p.created_at,
             p.booking_id, p.reservation_id,
             b.booking_ref, r.reservation_ref, h.name as hostel_name
        from payments p
@@ -43,7 +44,7 @@ export default async function TransactionsPage() {
       <PageHeader
         eyebrow="Payments"
         title="Transaction history"
-        description="Every payment you have started, with its transaction reference and status. A payment is marked paid only after the provider confirms it."
+        description="Every payment you have started, with its transaction reference and status. Demo amounts are illustrative only and are never money paid."
       />
 
       {payments.length === 0 ? (
@@ -84,10 +85,16 @@ export default async function TransactionsPage() {
                       </Link>
                     )}
                   </td>
-                  <td className={ui.td}>{formatMoney(Number(payment.amount_minor))}</td>
-                  <td className={ui.td + " capitalize"}>{payment.channel?.replace(/_/g, " ") ?? "—"}</td>
                   <td className={ui.td}>
-                    <Badge status={payment.status} label={PAYMENT_STATUS_LABELS[payment.status]} />
+                    {formatMoney(Number(payment.amount_minor))}
+                    {payment.provider === "demo" && <span className="block text-[11px] text-amber-ink">Illustrative — not paid</span>}
+                  </td>
+                  <td className={ui.td + " capitalize"}>{payment.provider === "demo" ? "Simulated demo" : payment.channel?.replace(/_/g, " ") ?? "—"}</td>
+                  <td className={ui.td}>
+                    <Badge
+                      status={payment.status}
+                      label={payment.provider === "demo" ? "Demo — not paid" : PAYMENT_STATUS_LABELS[payment.status]}
+                    />
                   </td>
                   <td className={ui.td}>
                     {payment.status === "paid" && payment.booking_id && (

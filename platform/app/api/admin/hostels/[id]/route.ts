@@ -43,7 +43,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       return NextResponse.json({ error: `A ${hostel.status} listing cannot be approved.` }, { status: 409 });
     }
     await query(
-      "update hostels set status = 'approved', verification_notes = $2, reviewed_at = now(), reviewed_by = $3, updated_at = now() where id = $1",
+      "update hostels set status = 'approved', archived_at = null, verification_notes = $2, reviewed_at = now(), reviewed_by = $3, updated_at = now() where id = $1",
       [hostel.id, note, user.id],
     );
     await notify({
@@ -88,7 +88,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       return NextResponse.json({ error: "Only a suspended listing can be restored." }, { status: 409 });
     }
     await query(
-      "update hostels set status = 'approved', verification_notes = $2, updated_at = now() where id = $1",
+      "update hostels set status = 'approved', archived_at = null, verification_notes = $2, updated_at = now() where id = $1",
       [hostel.id, note],
     );
     await notify({

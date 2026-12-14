@@ -54,6 +54,11 @@ export default async function AdminPaymentPage({ params }: { params: Promise<{ i
         description={`${payment.purpose} · ${payment.provider}${payment.channel ? ` · ${payment.channel}` : ""}`}
         actions={null}
       />
+      {payment.provider === "demo" && (
+        <div role="note" className="border-2 border-amber-ink/30 bg-amber-bg px-4 py-3 text-sm text-amber-ink">
+          <strong>DEMO CHECKOUT — NOT PAID.</strong> This amount is illustrative. No funds moved; no refund or payout exists.
+        </div>
+      )}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           <section className={ui.card}>
@@ -100,6 +105,7 @@ export default async function AdminPaymentPage({ params }: { params: Promise<{ i
           <PaymentRefundPanel
             paymentId={payment.id}
             status={payment.status}
+            provider={payment.provider}
             amountMinor={Number(payment.amount_minor)}
             refundableMinor={Number(payment.amount_minor) - refunded}
           />

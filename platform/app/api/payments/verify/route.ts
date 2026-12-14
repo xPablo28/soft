@@ -32,6 +32,16 @@ export async function GET(request: Request) {
   );
   if (!payment) return NextResponse.json({ error: "Payment not found." }, { status: 404 });
 
+  if (payment.provider === "demo") {
+    return NextResponse.json({
+      ok: payment.status === "demo",
+      status: payment.status === "demo" ? "demo" : "pending",
+      purpose: payment.purpose,
+      booking_id: payment.booking_id,
+      reservation_id: payment.reservation_id,
+      paid: false,
+    });
+  }
   if (payment.status === "paid") {
     return NextResponse.json({ ok: true, status: "paid", purpose: payment.purpose, booking_id: payment.booking_id, reservation_id: payment.reservation_id });
   }

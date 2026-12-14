@@ -60,12 +60,13 @@ export async function POST(request: Request) {
     hostel_id: string;
     hostel_name: string;
     hostel_status: string;
+    is_demo: boolean;
     manager_id: string;
     reservation_slots: number;
     reservation_slots_committed: number;
     university_id: string | null;
   }>(
-    `select rc.id, rc.name, rc.hostel_id, h.name as hostel_name, h.status as hostel_status, h.manager_id,
+    `select rc.id, rc.name, rc.hostel_id, h.name as hostel_name, h.status as hostel_status, h.is_demo, h.manager_id,
             rc.reservation_slots, rc.reservation_slots_committed,
             (select c.university_id from campuses c where c.id = h.campus_id) as university_id
        from room_categories rc join hostels h on h.id = rc.hostel_id
@@ -92,14 +93,15 @@ export async function POST(request: Request) {
   const expiry = addDaysIso(startDate, pkg.days);
 
   const created = await transaction(async (tx) => {
+    const lockedHostel = await tx.query<{ status: string }>("select status from hostels where id = $1 for update", [category.hostel_id]);
+    if (lockedHostel.rows[0]?.status !== "approved") return { error: "closed" as const };
     // Lock the category so two students cannot claim the last slot.
     const locked = await tx.query<{ reservation_slots: number; reservation_slots_committed: number }>(
       "select reservation_slots, reservation_slots_committed from room_categories where id = $1 for update",
       [category.id],
     );
     const row = locked.rows[0];
-    if (!row) return null;
-    if (row.reservation_slots_committed >= row.reservation_slots) return null;
+    if (!row || row.reservation_slots_committed >= row.reservation_slots) return { error: "capacity" as const };
 
     const ref = await nextReference(tx, "reservation");
     const profile = await tx.query<{ admission_status: string }>(
@@ -123,21 +125,22 @@ export async function POST(request: Request) {
         packageCode,
         pkg.days,
         pkg.amount_minor,
-        pkg.platform_share_minor,
-        pkg.manager_compensation_minor,
+        category.is_demo ? 0 : pkg.platform_share_minor,
+        category.is_demo ? 0 : pkg.manager_compensation_minor,
         startDate,
         expiry,
         profile.rows[0]?.admission_status ?? null,
       ],
     );
-    return { id: inserted.rows[0].id, ref };
+    return { id: inserted.rows[0].id, ref, error: null } as const;
   });
 
-  if (!created) {
+  if (created.error) {
     return NextResponse.json(
       {
-        error:
-          "All advance reservation slots for this room category are committed. You can book a room directly if one is available.",
+        error: created.error === "closed"
+          ? "This hostel is no longer accepting reservations."
+          : "All advance reservation slots for this room category are committed. You can book a room directly if one is available.",
       },
       { status: 409 },
     );
@@ -153,6 +156,7 @@ export async function POST(request: Request) {
       reservationId: created.id,
       callbackUrl: `${appUrl}/pay/return?payment=pending`,
       metadata: { reservation_ref: created.ref, package: packageCode, hostel_id: category.hostel_id },
+      demo: category.is_demo,
     });
     await transaction(async (tx) => {
       await tx.query("update reservations set payment_id = $2 where id = $1", [created.id, payment.paymentId]);
@@ -161,9 +165,11 @@ export async function POST(request: Request) {
     });
     await notify({
       userId: user.id,
-      type: "reservation_pending",
-      title: "Complete your reservation payment",
-      body: `${created.ref} — ${pkg.label} at ${category.hostel_name}. Pay the reservation fee to send it to the hostel.`,
+      type: category.is_demo ? "demo_reservation_ready" : "reservation_pending",
+      title: category.is_demo ? "Demo reservation ready" : "Complete your reservation payment",
+      body: category.is_demo
+        ? `${created.ref} — ${pkg.label} at ${category.hostel_name}. This is a no-money presentation simulation; no room is guaranteed.`
+        : `${created.ref} — ${pkg.label} at ${category.hostel_name}. Pay the reservation fee to send it to the hostel.`,
       link: `/student/reservations/${created.id}`,
     });
     await writeAudit({

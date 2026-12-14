@@ -38,18 +38,22 @@ export async function POST(request: Request) {
   const reservation = await queryOne<{
     id: string;
     status: string;
+    hostel_is_demo: boolean;
     expiry_date: string;
     hostel_id: string;
     manager_id: string;
     reservation_ref: string;
     extension_count: number;
   }>(
-    `select r.id, r.status, r.expiry_date::text, r.hostel_id, h.manager_id, r.reservation_ref, r.extension_count
+    `select r.id, r.status, h.is_demo as hostel_is_demo, r.expiry_date::text, r.hostel_id, h.manager_id, r.reservation_ref, r.extension_count
        from reservations r join hostels h on h.id = r.hostel_id
       where r.id = $1 and r.student_id = $2`,
     [reservationId, user.id],
   );
   if (!reservation) return NextResponse.json({ error: "Reservation not found." }, { status: 404 });
+  if (reservation.hostel_is_demo) {
+    return NextResponse.json({ error: "Demo reservations are simulations and cannot be extended." }, { status: 409 });
+  }
   if (!["allocation_confirmed", "accommodation_ready", "active"].includes(reservation.status)) {
     return NextResponse.json(
       { error: "This reservation can only be extended once the hostel has confirmed the allocation." },

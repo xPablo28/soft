@@ -16,11 +16,11 @@ export default async function ManagerReservationsPage() {
   const reservations = await query<{
     id: string; reservation_ref: string; status: string; manager_confirmation: string; package_code: string;
     start_date: string; expiry_date: string; amount_minor: string; compensation_minor: string;
-    hostel_name: string; category_name: string; student_ref: string | null;
+    hostel_name: string; hostel_is_demo: boolean; category_name: string; student_ref: string | null;
   }>(
     `select r.id, r.reservation_ref, r.status, r.manager_confirmation, r.package_code,
             r.start_date::text, r.expiry_date::text, r.amount_minor::text, r.manager_compensation_minor::text,
-            h.name as hostel_name, rc.name as category_name, sp.student_ref
+            h.name as hostel_name, h.is_demo as hostel_is_demo, rc.name as category_name, sp.student_ref
        from reservations r
        join hostels h on h.id = r.hostel_id
        join room_categories rc on rc.id = r.room_category_id
@@ -31,18 +31,22 @@ export default async function ManagerReservationsPage() {
   );
 
   const pending = reservations.filter((item) => item.manager_confirmation === "pending" && item.status === "awaiting_manager");
+  const pendingReal = pending.filter((item) => !item.hostel_is_demo).length;
+  const pendingDemo = pending.length - pendingReal;
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Advance reservation"
         title="Advance reservations"
-        description="Confirm that a room has genuinely been allocated before a reservation is shown to the student as confirmed. Committed rooms cannot be sold to anyone else during the reservation period."
+        description="Review real reservations and clearly labelled presentation demos. Demo decisions simulate the workflow only; no fee, real room hold or manager compensation is involved."
       />
       {pending.length > 0 && (
         <div className="border border-amber-bg bg-amber-bg px-4 py-3 text-sm text-amber-ink">
           <span className="font-semibold">{pending.length} reservation{pending.length === 1 ? "" : "s"} awaiting your decision.</span>{" "}
-          Students have paid. Decide as soon as possible; a pending reservation blocks a student from reserving again at this hostel.
+          {pendingReal > 0 && `${pendingReal} real reservation${pendingReal === 1 ? " has" : "s have"} a verified payment. `}
+          {pendingDemo > 0 && `${pendingDemo} ${pendingDemo === 1 ? "is" : "are"} presentation demo${pendingDemo === 1 ? "" : "s"} with no fee or real accommodation. `}
+          Decide promptly; a pending record blocks another reservation attempt for the same student and hostel.
         </div>
       )}
       {reservations.length === 0 ? (
@@ -68,6 +72,7 @@ export default async function ManagerReservationsPage() {
                   <td className={ui.td}><span className="font-mono text-xs">{reservation.reservation_ref}</span></td>
                   <td className={ui.td}>
                     <span className="font-medium text-ink-950">{reservation.hostel_name}</span>
+                    {reservation.hostel_is_demo && <span className="ml-2"><Badge status="draft" label="DEMO" /></span>}
                     <span className="block text-xs text-ink-500">{reservation.category_name}</span>
                   </td>
                   <td className={ui.td}><span className="font-mono text-xs">{reservation.student_ref ?? "—"}</span></td>
@@ -77,7 +82,9 @@ export default async function ManagerReservationsPage() {
                     <span className="block text-xs text-ink-500">to {formatDate(reservation.expiry_date)}</span>
                   </td>
                   <td className={ui.td}>
-                    {Number(reservation.compensation_minor) > 0 ? formatMoney(Number(reservation.compensation_minor)) : "—"}
+                    {reservation.hostel_is_demo
+                      ? "None — demo"
+                      : Number(reservation.compensation_minor) > 0 ? formatMoney(Number(reservation.compensation_minor)) : "—"}
                   </td>
                   <td className={ui.td}>
                     <Badge status={reservation.status} label={RESERVATION_STATUS_LABELS[reservation.status]} />

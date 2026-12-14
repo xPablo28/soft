@@ -19,6 +19,7 @@ export type HostelCard = {
   photo_id: string | null;
   review_count: string;
   rating: string | null;
+  is_demo: boolean;
 };
 
 export type HostelSearch = {
@@ -45,7 +46,7 @@ export type HostelSearch = {
 function selectFragment(onlyAvailable: boolean): string {
   const availableOnly = onlyAvailable ? "true" : "false";
   return `
-  select h.id, h.slug, h.name, h.area, h.city, h.description, h.facilities,
+  select h.id, h.slug, h.name, h.area, h.city, h.description, h.facilities, h.is_demo,
          h.distance_from_campus_km,
          c.name as campus_name, u.name as university_name, u.id as university_id,
          (select min(rc.price_minor)::text from room_categories rc

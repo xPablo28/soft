@@ -18,6 +18,7 @@ import { query, queryOne, transaction } from "./db";
 import { nextReference } from "./references";
 import { getCommissionBasisPoints, getAmbassadorRateMinor, getSetting } from "./settings";
 import { notify } from "./notifications";
+import { refreshCategoryCounters } from "./inventory";
 
 type PaymentRow = {
   id: string;
@@ -83,6 +84,157 @@ export async function fulfilPaidPayment(paymentId: string): Promise<void> {
   } else if (payment.purpose === "extension" && payment.reservation_id) {
     await applyExtensionPayment(payment.id, payment.reservation_id);
   }
+}
+
+/**
+ * Complete a presentation-only checkout inside the caller's transaction.
+ * It confirms the demo workflow and updates demo inventory, but deliberately
+ * creates no ledger entries, paid timestamps, receipts, compensation or payouts.
+ */
+export async function fulfilDemoPayment(
+  tx: Tx,
+  payment: Pick<PaymentRow, "id" | "purpose" | "student_id" | "booking_id" | "reservation_id">,
+): Promise<void> {
+  if (payment.purpose === "booking" && payment.booking_id) {
+    const bookingResult = await tx.query<{
+      id: string;
+      booking_ref: string;
+      status: string;
+      student_id: string;
+      hostel_id: string;
+      room_category_id: string;
+      room_inventory_id: string | null;
+      room_number: string | null;
+      manager_id: string;
+      hostel_name: string;
+      is_demo: boolean;
+      hostel_status: string;
+    }>(
+      `select b.id, b.booking_ref, b.status, b.student_id, b.hostel_id, b.room_category_id,
+              b.room_inventory_id, b.room_number, h.manager_id, h.name as hostel_name, h.is_demo, h.status as hostel_status
+         from bookings b join hostels h on h.id = b.hostel_id
+        where b.id = $1 for update of b`,
+      [payment.booking_id],
+    );
+    const booking = bookingResult.rows[0];
+    if (!booking || !booking.is_demo || booking.hostel_status !== "approved" || booking.student_id !== payment.student_id) {
+      throw new Error("This demo booking could not be found.");
+    }
+    if (booking.status !== "pending_payment" || !booking.room_inventory_id) {
+      throw new Error("The demo booking is no longer awaiting checkout.");
+    }
+    const roomResult = await tx.query<{ status: string; booking_id: string | null; hold_expires_at: string | null }>(
+      `select status, booking_id, hold_expires_at from room_inventory where id = $1 for update`,
+      [booking.room_inventory_id],
+    );
+    const room = roomResult.rows[0];
+    if (
+      !room || room.status !== "held" || room.booking_id !== booking.id ||
+      !room.hold_expires_at || new Date(room.hold_expires_at).getTime() <= Date.now()
+    ) {
+      throw new Error("The demo room hold has expired. Start a new presentation booking.");
+    }
+
+    await tx.query(
+      `update bookings set status = 'confirmed', confirmed_at = now(), hold_expires_at = null,
+              platform_commission_minor = 0, manager_payout_minor = 0, check_in_code = null, updated_at = now()
+        where id = $1`,
+      [booking.id],
+    );
+    const occupied = await tx.query(
+      `update room_inventory set status = 'occupied', hold_expires_at = null, updated_at = now()
+        where id = $1 and booking_id = $2 and status = 'held'`,
+      [booking.room_inventory_id, booking.id],
+    );
+    if (occupied.rowCount !== 1) throw new Error("The demo room hold changed before checkout completed.");
+    await tx.query(
+      `update room_categories rc set
+         available_rooms = coalesce((select count(*) from room_inventory ri
+                                      where ri.room_category_id = rc.id and ri.status = 'available'), 0),
+         updated_at = now()
+       where rc.id = $1`,
+      [booking.room_category_id],
+    );
+    await notify(
+      {
+        userId: booking.student_id,
+        type: "demo_booking_completed",
+        title: "Demo booking simulated — no payment",
+        body: `${booking.booking_ref} is a presentation simulation for ${booking.hostel_name}. No money was collected and no real room was booked.`,
+        link: `/student/bookings/${booking.id}`,
+      },
+      tx,
+    );
+    await notify(
+      {
+        userId: booking.manager_id,
+        type: "demo_booking_received",
+        title: "Demo booking simulated — no payout",
+        body: `${booking.booking_ref} is a presentation-only booking simulation at ${booking.hostel_name}. No payment or manager payout was created.`,
+        link: `/manager/bookings/${booking.id}`,
+      },
+      tx,
+    );
+    return;
+  }
+
+  if (payment.purpose === "reservation" && payment.reservation_id) {
+    const reservationResult = await tx.query<{
+      id: string;
+      reservation_ref: string;
+      status: string;
+      student_id: string;
+      hostel_id: string;
+      room_category_id: string;
+      manager_id: string;
+      hostel_name: string;
+      is_demo: boolean;
+      hostel_status: string;
+    }>(
+      `select r.id, r.reservation_ref, r.status, r.student_id, r.hostel_id, r.room_category_id,
+              h.manager_id, h.name as hostel_name, h.is_demo, h.status as hostel_status
+         from reservations r join hostels h on h.id = r.hostel_id
+        where r.id = $1 for update of r`,
+      [payment.reservation_id],
+    );
+    const reservation = reservationResult.rows[0];
+    if (!reservation || !reservation.is_demo || reservation.hostel_status !== "approved" || reservation.student_id !== payment.student_id) {
+      throw new Error("This demo reservation could not be found.");
+    }
+    if (reservation.status !== "pending_payment") {
+      throw new Error("The demo reservation is no longer awaiting checkout.");
+    }
+    await tx.query(
+      `update reservations set status = 'awaiting_manager', manager_confirmation = 'pending',
+              platform_share_minor = 0, manager_compensation_minor = 0, compensation_status = 'void', updated_at = now()
+        where id = $1`,
+      [reservation.id],
+    );
+    await refreshCategoryCounters(tx, reservation.room_category_id);
+    await notify(
+      {
+        userId: reservation.student_id,
+        type: "demo_reservation_completed",
+        title: "Demo reservation simulated — no payment",
+        body: `${reservation.reservation_ref} is a presentation simulation for ${reservation.hostel_name}. No fee was collected and no real room is guaranteed.`,
+        link: `/student/reservations/${reservation.id}`,
+      },
+      tx,
+    );
+    await notify(
+      {
+        userId: reservation.manager_id,
+        type: "demo_reservation_received",
+        title: "Demo reservation ready to review",
+        body: `${reservation.reservation_ref} is a presentation-only reservation simulation at ${reservation.hostel_name}. It has no real fee or manager compensation.`,
+        link: `/manager/reservations/${reservation.id}`,
+      },
+      tx,
+    );
+    return;
+  }
+
+  throw new Error("Only demo bookings and reservations can use simulated checkout.");
 }
 
 /** Payment failed or was abandoned: release whatever it was holding. */

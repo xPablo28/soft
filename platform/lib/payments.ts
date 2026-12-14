@@ -20,7 +20,7 @@ import { query, queryOne, transaction } from "./db";
 import { nextReference } from "./references";
 import { notify } from "./notifications";
 
-export type Provider = "paystack" | "sandbox";
+export type Provider = "paystack" | "sandbox" | "demo";
 
 export function activeProvider(): Provider {
   if (process.env.PAYSTACK_SECRET_KEY?.trim()) return "paystack";
@@ -57,8 +57,10 @@ export async function initializePayment(input: {
   bookingId?: string | null;
   callbackUrl: string;
   metadata?: Record<string, unknown>;
+  /** Explicit per-listing no-money simulation; never inferred from global config. */
+  demo?: boolean;
 }): Promise<InitializeResult> {
-  const provider = activeProvider();
+  const provider: Provider = input.demo ? "demo" : activeProvider();
 
   const created = await transaction(async (tx) => {
     const ref = await nextReference(tx, "transaction");
@@ -79,6 +81,26 @@ export async function initializePayment(input: {
     );
     return { id: inserted.rows[0].id, ref };
   });
+
+  if (provider === "demo") {
+    if (input.purpose === "extension") {
+      throw new Error("Demo reservations cannot be extended with a payment simulation.");
+    }
+    const demoRef = `DEMO-${created.ref}`;
+    const authorizationUrl = `/pay/demo/${created.id}`;
+    await query(
+      `update payments set status = 'initialized', provider_reference = $2,
+              authorization_url = $3, updated_at = now()
+        where id = $1`,
+      [created.id, demoRef, authorizationUrl],
+    );
+    return {
+      paymentId: created.id,
+      transactionRef: created.ref,
+      authorizationUrl,
+      providerReference: demoRef,
+    };
+  }
 
   if (provider === "sandbox") {
     const fakeRef = `SBX-${randomBytes(6).toString("hex").toUpperCase()}`;
@@ -197,6 +219,10 @@ export async function verifyWithProvider(
     };
   }
 
+  if (provider === "demo") {
+    throw new Error("Presentation demo checkouts cannot be verified as real payments.");
+  }
+
   const secret = process.env.PAYSTACK_SECRET_KEY?.trim();
   if (!secret) throw new Error("Paystack is not configured.");
   const response = await fetch(`${paystackBase()}/transaction/verify/${encodeURIComponent(providerReference)}`, {
@@ -246,14 +272,16 @@ export async function finalisePayment(
       student_id: string;
       reservation_id: string | null;
       booking_id: string | null;
+      provider: string;
       provider_reference: string | null;
     }>(
-      `select id, status, amount_minor, purpose, student_id, reservation_id, booking_id, provider_reference
+      `select id, status, amount_minor, purpose, student_id, reservation_id, booking_id, provider, provider_reference
          from payments where id = $1 for update`,
       [paymentId],
     );
     const row = payment.rows[0];
     if (!row) throw new Error("Payment not found.");
+    if (row.provider === "demo") throw new Error("A simulated demo checkout cannot be settled as a real payment.");
 
     await tx.query(
       `insert into payment_events (payment_id, provider, event_type, provider_reference, payload, signature_valid, processed)
@@ -304,6 +332,85 @@ export async function finalisePayment(
   }
 
   return { applied: outcome.applied };
+}
+
+/**
+ * Complete an authenticated, listing-scoped demo checkout. This never marks a
+ * payment `paid` and never invokes the financial ledger or a real provider.
+ */
+export async function settleDemoCheckout(
+  paymentId: string,
+  studentId: string,
+  outcome: "success" | "failed",
+): Promise<{ redirect: string; status: "demo" | "failed" }> {
+  const result = await transaction(async (tx) => {
+    const selected = await tx.query<{
+      id: string;
+      status: string;
+      provider: string;
+      purpose: "reservation" | "booking" | "extension";
+      student_id: string;
+      reservation_id: string | null;
+      booking_id: string | null;
+      provider_reference: string | null;
+    }>(
+      `select id, status, provider, purpose, student_id, reservation_id, booking_id, provider_reference
+         from payments where id = $1 for update`,
+      [paymentId],
+    );
+    const payment = selected.rows[0];
+    if (!payment || payment.student_id !== studentId || payment.provider !== "demo") {
+      throw new Error("Demo checkout not found.");
+    }
+    const redirect = payment.purpose === "reservation" && payment.reservation_id
+      ? `/student/reservations/${payment.reservation_id}`
+      : payment.booking_id
+        ? `/student/bookings/${payment.booking_id}`
+        : "/student";
+
+    if (payment.status === "demo") return { redirect, status: "demo" as const, abandon: false };
+    if (payment.status === "failed") return { redirect, status: "failed" as const, abandon: true };
+    if (payment.status !== "initialized") throw new Error("This demo checkout is no longer available.");
+
+    if (outcome === "failed") {
+      await tx.query(
+        `update payments set status = 'failed', failure_reason = 'Demo checkout cancelled', channel = 'demo', updated_at = now()
+          where id = $1`,
+        [payment.id],
+      );
+      await tx.query(
+        `insert into payment_events (payment_id, provider, event_type, provider_reference, payload,
+                                     signature_valid, processed, note)
+         values ($1, 'demo', 'checkout.cancelled', $2, $3, false, true,
+                 'Presentation simulation cancelled; no funds were collected.')`,
+        [payment.id, payment.provider_reference, JSON.stringify({ demo: true, outcome })],
+      );
+      return { redirect, status: "failed" as const, abandon: true };
+    }
+
+    const { fulfilDemoPayment } = await import("./fulfilment");
+    await fulfilDemoPayment(tx, payment);
+    await tx.query(
+      `update payments set status = 'demo', channel = 'demo', paid_at = null, verified_at = null,
+              failure_reason = null, updated_at = now()
+        where id = $1`,
+      [payment.id],
+    );
+    await tx.query(
+      `insert into payment_events (payment_id, provider, event_type, provider_reference, payload,
+                                   signature_valid, processed, note)
+       values ($1, 'demo', 'checkout.simulated', $2, $3, false, true,
+               'Presentation simulation only; no funds were collected and no real payment was verified.')`,
+      [payment.id, payment.provider_reference, JSON.stringify({ demo: true, outcome })],
+    );
+    return { redirect, status: "demo" as const, abandon: false };
+  });
+
+  if (result.abandon) {
+    const { abandonPendingPayment } = await import("./fulfilment");
+    await abandonPendingPayment(paymentId);
+  }
+  return { redirect: result.redirect, status: result.status };
 }
 
 /** Payments are individualised; this helper keeps controllers short. */

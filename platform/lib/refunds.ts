@@ -39,11 +39,18 @@ export async function createAndProcessRefund(input: {
     provider_reference: string | null;
     transaction_ref: string;
     student_id: string;
+    is_demo: boolean;
   }>(
-    "select id, status, amount_minor::text, provider, provider_reference, transaction_ref, student_id from payments where id = $1",
+    `select p.id, p.status, p.amount_minor::text, p.provider, p.provider_reference, p.transaction_ref, p.student_id,
+            exists (select 1 from bookings b join hostels h on h.id = b.hostel_id where b.id = p.booking_id and h.is_demo)
+            or exists (select 1 from reservations r join hostels h on h.id = r.hostel_id where r.id = p.reservation_id and h.is_demo) as is_demo
+       from payments p where p.id = $1`,
     [input.paymentId],
   );
   if (!payment) return { ok: false, error: "Payment not found." };
+  if (payment.provider === "demo" || payment.is_demo) {
+    return { ok: false, error: "Presentation-only demo checkouts are not payments and cannot be refunded." };
+  }
   if (payment.status !== "paid") return { ok: false, error: "Only a paid transaction can be refunded." };
 
   const already = await queryOne<{ total: string }>(

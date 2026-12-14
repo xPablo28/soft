@@ -22,9 +22,15 @@ export default async function AdminAmbassadorsPage() {
       `select a.user_id, a.ambassador_ref, a.referral_code, a.status, u.full_name, u.email,
               uni.name as university_name, a.created_at,
               (select count(*) from referrals r where r.ambassador_id = a.user_id)::text as referrals,
-              (select count(*) from ambassador_commissions ac where ac.ambassador_id = a.user_id and ac.status <> 'void')::text as completed,
-              coalesce((select sum(ac.amount_minor) from ambassador_commissions ac where ac.ambassador_id = a.user_id and ac.status in ('pending','approved')),0)::text as pending_minor,
-              coalesce((select sum(ac.amount_minor) from ambassador_commissions ac where ac.ambassador_id = a.user_id and ac.status = 'paid'),0)::text as paid_minor
+              (select count(*) from ambassador_commissions ac join bookings b on b.id = ac.booking_id
+                join hostels h on h.id = b.hostel_id where ac.ambassador_id = a.user_id
+                  and h.is_demo = false and ac.status <> 'void')::text as completed,
+              coalesce((select sum(ac.amount_minor) from ambassador_commissions ac join bookings b on b.id = ac.booking_id
+                join hostels h on h.id = b.hostel_id where ac.ambassador_id = a.user_id
+                  and h.is_demo = false and ac.status in ('pending','approved')),0)::text as pending_minor,
+              coalesce((select sum(ac.amount_minor) from ambassador_commissions ac join bookings b on b.id = ac.booking_id
+                join hostels h on h.id = b.hostel_id where ac.ambassador_id = a.user_id
+                  and h.is_demo = false and ac.status = 'paid'),0)::text as paid_minor
          from ambassadors a
          join users u on u.id = a.user_id
          left join universities uni on uni.id = a.university_id
@@ -46,6 +52,7 @@ export default async function AdminAmbassadorsPage() {
          join bookings b on b.id = ac.booking_id
          join hostels h on h.id = b.hostel_id
          join users su on su.id = b.student_id
+        where h.is_demo = false
         order by case when ac.status = 'pending' then 0 else 1 end, ac.created_at desc
         limit 100`,
     ),

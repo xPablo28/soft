@@ -8,7 +8,7 @@ import { formatDateTime, ui } from "@/lib/ui";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Payments" };
 
-const STATUSES = ["", "paid", "initialized", "failed", "abandoned", "refunded"];
+const STATUSES = ["", "paid", "demo", "initialized", "failed", "abandoned", "refunded"];
 
 export default async function AdminPaymentsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const staff = await requireStaff();
@@ -55,7 +55,10 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
                   <td className={ui.td}><span className="font-mono text-xs">{payment.transaction_ref}</span></td>
                   <td className={ui.td}>{payment.student_name}<span className="block font-mono text-[11px] text-ink-500">{payment.student_ref ?? ""}</span></td>
                   <td className={ui.td}>{payment.purpose}</td>
-                  <td className={ui.td}>{formatMoney(Number(payment.amount_minor))}</td>
+                  <td className={ui.td}>
+                    {formatMoney(Number(payment.amount_minor))}
+                    {payment.provider === "demo" && <span className="block text-[11px] text-amber-ink">Illustrative — not paid</span>}
+                  </td>
                   <td className={ui.td}>{payment.provider}<span className="block font-mono text-[10px] text-ink-400">{payment.provider_reference ?? "—"}</span></td>
                   <td className={ui.td}>{payment.status}{payment.failure_reason && <span className="block text-[11px] text-danger-ink">{payment.failure_reason}</span>}</td>
                   <td className={ui.td}>{formatDateTime(payment.created_at)}</td>

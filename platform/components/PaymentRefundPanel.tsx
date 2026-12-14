@@ -8,11 +8,13 @@ import { formatMoney } from "@/lib/money";
 export function PaymentRefundPanel({
   paymentId,
   status,
+  provider,
   amountMinor,
   refundableMinor,
 }: {
   paymentId: string;
   status: string;
+  provider: string;
   amountMinor: number;
   refundableMinor: number;
 }) {
@@ -22,14 +24,16 @@ export function PaymentRefundPanel({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  if (status !== "paid" || refundableMinor <= 0) {
+  if (provider === "demo" || status !== "paid" || refundableMinor <= 0) {
     return (
       <section className={ui.card}>
-        <h2 className={ui.h3}>Refund</h2>
+        <h2 className={ui.h3}>{provider === "demo" ? "Demo checkout" : "Refund"}</h2>
         <p className={`${ui.body} mt-1`}>
-          {status !== "paid"
-            ? "A refund is only possible for a paid transaction."
-            : "This transaction has been fully refunded."}
+          {provider === "demo"
+            ? "This was a presentation-only simulation. No money moved, so there is nothing to refund."
+            : status !== "paid"
+              ? "A refund is only possible for a paid transaction."
+              : "This transaction has been fully refunded."}
         </p>
       </section>
     );
