@@ -26,94 +26,42 @@ through support rather than offered as a second checkout alongside booking.
 All amounts are stored as **minor units** (pesewas) in `bigint` columns. References follow
 `STU-`/`BK-`/`RSV-`/`TXN-`/`TKT-`/`REF-`/`SET-` sequences.
 
-## Design system — ink and ember
+## Design system — Accra future
 
-Three families, nothing else:
+The public experience pairs a calm pearl canvas with deep indigo structure and a
+clear teal action colour. Coral is a small, occasional signal—not a second
+primary accent.
 
 | Role | Token | Value |
 | --- | --- | --- |
-| Jet — type, header, footer, hero | `ink-950` … `ink-400` | `#070708` … `#9b9ba2` |
-| Bone — paper, surfaces | `paper`, `paper-deep`, `surface` | `#f7f5f0`, `#eeebe4`, `#fffefc` |
-| Flame — the single accent | `flame-50` … `flame-800` | `#e85000` is the working tone |
+| Indigo — type, navigation and dark panels | `ink-950` … `ink-400` | `#171a3d` … `#a3abc0` |
+| Pearl — page and raised surfaces | `paper`, `paper-deep`, `surface` | `#f5f7fc`, `#e9edf6`, `#ffffff` |
+| Teal — actions, focus and live status | `flame-50` … `flame-800` | `#087f78` working tone |
+| Coral — occasional highlight | `coral-50` … `coral-700` | `#df756a` highlight |
 
-Two rules make the blend work, and both were learned the hard way:
+The public pages use real hostel photography, direct navigation, softly rounded
+surfaces and concise copy. Location and campus cues carry the futuristic feel;
+there are no auto-playing introductions, floating 3D listing stacks or pinned
+scroll stories on the homepage. Avoid hard-coded colours in components: use the
+Tailwind theme tokens or the shared classes in `lib/ui.ts`.
 
-- **The neutrals carry no red.** With a saturated orange in the room, any
-  warmth in the greys turns the page to mud. Jet is `#070708` — black with a
-  trace of blue — and the paper is a warm bone, not cream.
-- **Flame has three jobs only:** state, live figures, and the hover/focus mark.
-  Buttons are jet. When the accent appears it means something.
+## Motion
 
-Screens never hard-code a hex.
+`components/Motion.tsx` handles the small number of scroll and reveal effects
+still used by the application, and respects `prefers-reduced-motion`. The public
+homepage itself is deliberately photo-led and mostly static. `HeroScene` shows
+one actual approved hostel rather than an animated collage, and the reusable
+`Overture` and `SiteTour` components are not mounted on that page.
 
-The layout borrows the grammar of an editorial portfolio: a hairline rule and a
-small-caps `eyebrow` over each section, a numbered index (`01`, `02`, …) that
-anchors each row, and an `arrow-link` that marks anything clickable. Headings
-use `--font-display` (a serif) for statements; UI stays in the sans face.
-
-Rules that keep it from becoming decoration:
-
-- **The accent marks state, it does not shout.** Primary buttons are jet black
-  (`ui.btn`); flame is reserved for emphasis, live figures, focus and hover.
-- **A layout class never owns colour.** `.display`, `.numeral` and friends set
-  type only, so a dark section can set `text-paper` and win.
-- **Square corners and hairlines.** Surfaces are outlined, not floating; radii
-  are zero apart from a few pills.
-- **No empty slots.** Where a live embed can fail (the OpenStreetMap campus
-  maps), `components/CampusLocator.tsx` sits underneath with the coordinates and
-  a link out, so the space always carries information.
-
-## The opening act and scroll choreography
-
-`components/Overture.tsx` is the first thing a new visitor sees: a drawn phone,
-a hand reaching for it, and — on the tap — a wireframe building that rises out
-of the screen while its windows light in flame. It plays once per browser,
-skips on Escape or the Skip control, and is not rendered at all under
-`prefers-reduced-motion` (the page simply opens normally). The booking tour
-waits for a later visit so the two never stack.
-
-Below it, `components/Motion.tsx` drives four scroll effects through one rAF
-loop, writing CSS custom properties that the browser composites:
-
-| Attribute | Effect |
-| --- | --- |
-| `[data-parallax]` | the hero's photo plane drifts against the page |
-| `[data-drift]` | a layer moves at its own speed (`--drift-rate`) |
-| `[data-wash]` | a section darkens as it scrolls through |
-| `[data-story]` | a tall section pins one stage and turns three steps |
-
-The pinned story is plain CSS `position: sticky` plus a scroll-progress
-variable; no library, no scroll hijacking, and the page still scrolls natively.
-
-## Motion and depth
-
-The interface is deliberately flat, so depth comes from movement rather than
-ornament. `components/Motion.tsx` is the only controller: it reveals sections as
-they scroll in, leans hostel cards towards the pointer, and keeps a single rAF
-loop for all of it. `components/HeroScene.tsx` puts three real listing
-photographs on one perspective plane with live counts floating beside them.
-
-Two rules keep this safe:
-
-- **Nothing depends on JavaScript.** Hiding a section requires the `js-reveal`
-  class, which only the client controller adds, and `prefers-reduced-motion`
-  neutralises every transform and animation. A failed script load or a visitor
-  who opts out sees the complete, static page.
-- **Tilt is pointer-only.** It is gated on `(hover: hover) and (pointer: fine)`,
-  so touch screens never get a card stuck mid-rotation.
-
-"How booking a room works" is a walkthrough, not a section of the page.
-`components/SiteTour.tsx` is a native `<dialog>`, so focus trapping, Escape and
-the backdrop are the browser's job. It opens once per browser on a first visit,
-remembers that it was seen in `localStorage`, and stays reachable from the strip
-under the hero. With JavaScript off, a short summary is shown in its place.
+Campus maps retain a text/location fallback in `components/CampusLocator.tsx`,
+so useful directions remain available when a map embed cannot load.
 
 ## Support line and live chat
 
 The support line is **059 250 2876** (`+233 592 502 876` from outside Ghana). It
 is product configuration, not a database setting, and it lives in one place:
-`lib/support-line.ts`. `tel:` links in the header, footer, support centre and
-chat widget all dial it directly.
+`lib/support-line.ts`. `tel:` links on the homepage, in the footer, support
+centre and chat widget all dial it directly.
 
 Visitors can talk to the team without an account. `components/SupportChat.tsx`
 is a floating panel on every public page: the browser gets an httpOnly

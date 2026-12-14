@@ -10,7 +10,7 @@ export function BrandMark({ short, size = 36 }: { short: string; size?: number }
     <span
       aria-hidden="true"
       className="relative inline-flex shrink-0 items-center justify-center bg-flame-700 text-white"
-      style={{ width: size, height: size, borderRadius: 3 }}
+      style={{ width: size, height: size, borderRadius: 10 }}
     >
       <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full" fill="none">
         <path d="M8 19.5 20 9l12 10.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" opacity="0.55" />
@@ -37,7 +37,7 @@ export function Brand({
   const ink = tone === "light" ? "text-paper" : "text-ink-950";
   const quiet = tone === "light" ? "text-paper/55" : "text-ink-500";
   return (
-    <Link href={href} className="group flex shrink-0 items-center gap-2.5">
+    <Link href={href} aria-label={name} className="group flex shrink-0 items-center gap-2.5">
       <BrandMark short={short} />
       {/* The wordmark never wraps into a stack; on a small phone the badge
           carries the identity so the sign-up button still fits. */}

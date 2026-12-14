@@ -8,11 +8,10 @@ type Line = { phone: string; hours: string; whatsapp: string };
 const POLL_MS = 5000;
 
 /**
- * The support desk, floating on every public page.
+ * A persistent way to reach the support desk from every public page.
  *
- * Closed, it is the support line itself: the number, the hours, and one button
- * to start writing. Open, it is a live conversation with the desk that survives
- * a reload (the session is a cookie, not client state) and polls for replies.
+ * Visitors can open a live conversation or call directly. Open chats survive a
+ * reload (the session is a cookie, not client state) and poll for staff replies.
  *
  * The number is shown as text and as a tel: link, but replies are screened on
  * the server for contact details, so nobody can move a conversation off-platform
@@ -111,100 +110,88 @@ export function SupportChat({ line, signedInName }: { line: Line; signedInName?:
 
   return (
     <>
-      {/* Launcher: doubles as the support line when closed. */}
-      <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2 sm:bottom-6 sm:right-6">
+      <div className="site-support-dock">
         {!open && (
           <a
             href={`tel:${line.phone}`}
-            className="hidden items-center gap-2 border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-800 shadow-[0_10px_30px_-18px_rgb(15_27_45/0.6)] transition hover:border-flame-600 sm:flex"
+            className="site-support-call"
             aria-label={`Call the support line on ${line.phone}`}
           >
             <PhoneIcon />
-            <span>
-              Support line <span className="font-semibold text-ink-950">{formatPhone(line.phone)}</span>
-            </span>
+            <span>Call support <strong>{formatPhone(line.phone)}</strong></span>
           </a>
         )}
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
-          className="relative inline-flex h-12 items-center gap-2 rounded-full bg-flame-700 px-4 text-sm font-semibold text-white shadow-[0_18px_44px_-16px_rgb(207_68_9/0.85)] transition hover:bg-flame-800"
+          aria-label={open ? "Close support chat" : "Open support chat"}
+          className="site-support-launch"
         >
-          {open ? <CloseIcon /> : <ChatIcon />}
-          {open ? "Close" : "Chat with us"}
-          {!open && unread > 0 && (
-            <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ink-950 px-1 text-[10px] font-bold text-paper">
-              {unread}
-            </span>
-          )}
+          <span className="site-support-launch-icon">{open ? <CloseIcon /> : <ChatIcon />}</span>
+          <span className="site-support-launch-copy">
+            <span>{open ? "Close this window" : "Need a hand?"}</span>
+            <strong>{open ? "Support chat" : "Chat with our team"}</strong>
+          </span>
+          {!open && unread > 0 && <span className="site-support-unread">{unread}</span>}
         </button>
       </div>
 
       {open && (
         <section
           aria-label="Support chat"
-          className="fixed bottom-20 right-3 z-40 flex max-h-[min(34rem,calc(100dvh-7rem))] w-[min(23rem,calc(100vw-1.5rem))] flex-col border border-line bg-surface shadow-[0_30px_80px_-40px_rgb(10_10_11/0.7)] sm:bottom-24 sm:right-6"
+          className="site-chat-panel"
         >
-          <header className="border-b border-line bg-paper px-4 py-3">
-            <div className="flex items-center justify-between gap-2">
+          <header className="site-chat-header">
+            <div className="site-chat-header-top">
               <div>
-                <p className="text-sm font-semibold text-ink-950">Hostel Ghana support</p>
-                <p className="text-[11px] text-ink-500">Live chat · {line.hours}</p>
+                <p className="site-chat-title">Hostel Ghana support</p>
+                <p className="site-chat-hours">Chat with us · {line.hours}</p>
               </div>
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-flame-800">
-                <span className="h-1.5 w-1.5 rounded-full bg-flame-600" aria-hidden="true" />
-                Desk
-              </span>
+              <span className="site-chat-status"><span aria-hidden="true" />Here to help</span>
             </div>
             <a
               href={`tel:${line.phone}`}
-              className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-flame-800 hover:underline"
+              className="site-chat-call"
             >
               <PhoneIcon />
               Call {formatPhone(line.phone)}
             </a>
           </header>
 
-          <ol ref={listRef} className="flex-1 space-y-2.5 overflow-y-auto p-3.5">
+          <ol ref={listRef} className="site-chat-messages">
             {messages.length === 0 && (
-              <li className="border border-line bg-paper px-3 py-2.5 text-sm leading-relaxed text-ink-700">
+              <li className="site-chat-welcome">
                 Hello, you are through to the Hostel Ghana support desk. Tell us what you need help with and someone
                 from the team will reply here.
               </li>
             )}
             {messages.map((message) => (
               <li key={message.id} className={`flex ${message.sender === "visitor" ? "justify-end" : "justify-start"}`}>
-                <div
-                  className={`max-w-[88%] border px-3 py-2 ${
-                    message.sender === "visitor"
-                      ? "border-flame-600/30 bg-flame-50 text-ink-800"
-                      : "border-line bg-paper text-ink-800"
-                  }`}
-                >
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-500">
+                <div className={`site-chat-bubble ${message.sender === "visitor" ? "site-chat-bubble-visitor" : "site-chat-bubble-staff"}`}>
+                  <p className="site-chat-sender">
                     {message.sender === "visitor" ? "You" : message.author_name ?? "Support"}
                   </p>
-                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed">{message.body}</p>
+                  <p className="site-chat-body">{message.body}</p>
                 </div>
               </li>
             ))}
           </ol>
 
           {status === "closed" ? (
-            <div className="border-t border-line p-3.5">
-              <p className="text-xs leading-relaxed text-ink-600">
+            <div className="site-chat-closed">
+              <p>
                 This conversation is closed. Call the support line on{" "}
-                <a href={`tel:${line.phone}`} className="font-semibold text-flame-800 underline underline-offset-2">
+                <a href={`tel:${line.phone}`}>
                   {formatPhone(line.phone)}
                 </a>{" "}
                 to continue.
               </p>
             </div>
           ) : (
-            <form onSubmit={send} className="border-t border-line p-3">
+            <form onSubmit={send} className="site-chat-form">
               {error && (
-                <div role="alert" className="mb-2 border border-danger/30 bg-danger-bg px-2.5 py-2 text-[11px] leading-relaxed text-danger-ink">
+                <div role="alert" className="site-chat-error">
                   {error}
                 </div>
               )}
@@ -224,16 +211,14 @@ export function SupportChat({ line, signedInName }: { line: Line; signedInName?:
                   }
                 }}
                 placeholder="Write a message…"
-                className="min-h-16 w-full resize-none rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-sm text-ink-900 placeholder:text-ink-400"
+                className="site-chat-textarea"
               />
-              <div className="mt-1.5 flex items-center justify-between gap-2">
-                <p className="text-[10px] leading-tight text-ink-500">
-                  Phone numbers and emails are blocked here.
-                </p>
+              <div className="site-chat-form-footer">
+                <p>Phone numbers and emails are blocked here.</p>
                 <button
                   type="submit"
                   disabled={pending || text.trim().length < 2}
-                  className="inline-flex h-8 items-center rounded-sm bg-flame-700 px-3 text-xs font-semibold text-white transition hover:bg-flame-800 disabled:opacity-50"
+                  className="site-chat-send"
                 >
                   {pending ? "Sending…" : "Send"}
                 </button>

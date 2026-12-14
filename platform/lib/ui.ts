@@ -2,28 +2,25 @@
 export const ui = {
   container: "mx-auto w-full max-w-6xl px-4 sm:px-6",
   containerNarrow: "mx-auto w-full max-w-3xl px-4 sm:px-6",
-  /* Surfaces are square-cornered and outlined by a hairline: the page is a
-     document, not a stack of cards. */
-  card: "border border-line bg-surface p-5 sm:p-6",
-  cardTight: "border border-line bg-surface p-4",
+  /* Clear surfaces with modestly rounded corners and quiet borders. */
+  card: "rounded-xl border border-line bg-surface p-5 sm:p-6",
+  cardTight: "rounded-xl border border-line bg-surface p-4",
   cardTilt: "tilt",
-  /* One primary action per view. Ink black, not the accent: the accent marks
-     state and emphasis, it does not shout on every button. */
-  btn: "inline-flex h-10 items-center justify-center gap-2 rounded-none bg-ink-950 px-4 text-sm font-semibold text-paper hover:bg-ink-800 disabled:cursor-not-allowed disabled:opacity-60",
+  /* Indigo for structure; teal is reserved for the action and live state. */
+  btn: "inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-ink-950 px-4 text-sm font-semibold text-paper hover:bg-ink-800 disabled:cursor-not-allowed disabled:opacity-60",
   btnAccent:
-    "inline-flex h-10 items-center justify-center gap-2 rounded-none bg-flame-700 px-4 text-sm font-semibold text-white hover:bg-flame-800 disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-flame-700 px-4 text-sm font-semibold text-white hover:bg-flame-800 disabled:cursor-not-allowed disabled:opacity-60",
   btnSecondary:
-    "inline-flex h-10 items-center justify-center gap-2 rounded-none border border-ink-950/25 bg-transparent px-4 text-sm font-medium text-ink-900 hover:border-ink-950 hover:bg-surface",
+    "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-ink-950/20 bg-transparent px-4 text-sm font-medium text-ink-900 hover:border-ink-950/50 hover:bg-surface",
   btnGhost:
-    "inline-flex h-10 items-center justify-center gap-2 rounded-none px-3 text-sm font-medium text-ink-700 hover:bg-paper-deep",
+    "inline-flex h-10 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium text-ink-700 hover:bg-paper-deep",
   btnDanger:
-    "inline-flex h-10 items-center justify-center gap-2 rounded-none border border-danger/40 bg-danger-bg px-4 text-sm font-semibold text-danger-ink",
+    "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-danger/40 bg-danger-bg px-4 text-sm font-semibold text-danger-ink",
   btnSmall:
-    "inline-flex h-8 items-center justify-center rounded-none border border-ink-950/25 px-2.5 text-xs font-medium text-ink-900 hover:border-ink-950 hover:bg-surface",
+    "inline-flex h-8 items-center justify-center rounded-lg border border-ink-950/20 px-2.5 text-xs font-medium text-ink-900 hover:border-ink-950/50 hover:bg-surface",
   label: "text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-ink-500",
   h1: "display text-[2.1rem] leading-[1.02] text-ink-950 sm:text-[2.7rem]",
-  /* Section headings carry the display serif; labels inside cards stay sans so
-     dense data screens remain easy to scan. */
+  /* Sans-serif headings stay clear at both full-page and dashboard sizes. */
   h2: "display text-[1.5rem] leading-tight text-ink-950 sm:text-[1.75rem]",
   h3: "text-sm font-semibold tracking-[-0.01em] text-ink-950",
   body: "text-sm leading-relaxed text-ink-600",
@@ -33,7 +30,7 @@ export const ui = {
   table: "w-full border-collapse text-sm",
   th: "border-b border-line-strong px-3 py-2 text-left text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink-500",
   td: "border-b border-line px-3 py-2.5 align-top text-ink-800",
-  badge: "inline-flex items-center gap-1 rounded-none px-2 py-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.08em]",
+  badge: "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.06em]",
   badgeGreen: "bg-flame-50 text-flame-800",
   badgeAmber: "bg-amber-bg text-amber-ink",
   badgeRed: "bg-danger-bg text-danger-ink",
